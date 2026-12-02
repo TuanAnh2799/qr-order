@@ -53,6 +53,7 @@
   .a-staff{background:var(--c-staff-soft);border-color:#bfe8d8}.a-staff h4{color:var(--c-staff)}
   .a-kitchen{background:var(--c-kitchen-soft);border-color:#fbd5bd}.a-kitchen h4{color:var(--c-kitchen)}
   .a-owner{background:var(--c-owner-soft);border-color:#d9c9fb}.a-owner h4{color:var(--c-owner)}
+  abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
   .note{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0;font-size:14px}
   .diagram{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px;background:#fcfcfb;padding:8px}
   .diagram svg{display:block;min-width:760px;width:100%;height:auto}
@@ -81,28 +82,32 @@
   <a href="#tac-nhan">2. Tác nhân</a>
   <a href="#luong">3. Luồng nghiệp vụ chính</a>
   <a href="#trang-thai">4. Trạng thái đơn &amp; món</a>
+  <a href="#phuc-vu" style="padding-left:22px">4.1 Đánh dấu món đã lên</a>
   <a href="#usecase">5. Use case theo tác nhân</a>
   <a href="#chuc-nang">6. Yêu cầu chức năng</a>
   <a href="#phi-chuc-nang">7. Yêu cầu phi chức năng</a>
   <a href="#bao-mat-qr">8. Thiết kế QR &amp; chống đặt ảo</a>
   <a href="#cau-hinh-pin" style="padding-left:22px">8.1 Cấu hình PIN bàn</a>
   <a href="#du-lieu">9. Mô hình dữ liệu</a>
+  <a href="#khu-vuc" style="padding-left:22px">9.1 Khởi tạo khu vực &amp; bàn</a>
   <a href="#api">10. API &amp; realtime</a>
   <a href="#man-hinh">11. Danh sách màn hình</a>
   <a href="#ngoai-le">12. Tình huống ngoại lệ</a>
   <a href="#kien-truc">13. Kiến trúc đề xuất</a>
   <a href="#lo-trinh">14. Lộ trình triển khai</a>
-  <a href="#cau-hoi">15. Câu hỏi cần chốt</a>
+  <a href="#thiet-bi">15. Điều khiển thiết bị (IoT)</a>
+  <a href="#cau-hoi">16. Câu hỏi cần chốt</a>
 </nav>
 
 <main>
 <header class="hero">
   <h1>Phân tích thiết kế yêu cầu<br>Hệ thống gọi món bằng QR tại bàn</h1>
-  <p>Khách quét mã QR dán trên bàn → mở web menu → chọn món vào giỏ → đặt món → nhân viên xác nhận → chuyển xuống bếp chế biến → phục vụ.</p>
+  <p>Khách quét mã QR dán trên bàn → mở web menu → chọn món vào giỏ → đặt món → nhân viên xác nhận → chuyển xuống bếp chế biến → phục vụ. Mở rộng: mỗi bàn là một “room” để điều khiển thiết bị tại bàn (công tắc, quạt, điều hoà) qua MQTT.</p>
   <div class="meta">
-    <span class="pill">Phiên bản: 0.3 (thêm sơ đồ use case)</span>
+    <span class="pill">Phiên bản: 1.3 (chú thích KDS)</span>
     <span class="pill">Ngày: 01/12/2026</span>
     <span class="pill">Tác nhân: Khách · Nhân viên · Chủ quán</span>
+    <span class="pill">Hệ thống ngoài: Thiết bị IoT (MQTT)</span>
   </div>
 </header>
 
@@ -113,6 +118,7 @@
   <ul>
     <li>Khách tự gọi món ngay tại bàn, không cần cài app, không cần đăng nhập.</li>
     <li>Giảm thời gian chờ nhân viên ghi order và giảm sai sót ghi tay.</li>
+    <li>Về sau: quản lý và điều khiển thiết bị tại từng bàn (công tắc, quạt, điều hoà) giống app Hunonic, mỗi bàn là một room.</li>
     <li>Nhân viên kiểm soát được đơn trước khi xuống bếp (tránh đơn ảo, đơn nghịch).</li>
     <li>Bếp nhận đơn rõ ràng, theo thứ tự, theo từng món.</li>
     <li>Chủ quán quản lý menu, bàn, nhân viên và xem doanh thu.</li>
@@ -123,7 +129,7 @@
     <li>Menu theo danh mục, món có ảnh/giá/tuỳ chọn (size, topping, ghi chú).</li>
     <li>Giỏ hàng, đặt món, gọi thêm nhiều lần trong cùng một lượt ngồi.</li>
     <li>Nhân viên nhận thông báo realtime, xác nhận / từ chối / sửa đơn.</li>
-    <li>Màn hình bếp (KDS) nhận món đã xác nhận, cập nhật trạng thái chế biến.</li>
+    <li>Màn hình bếp (<abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>) nhận món đã xác nhận, cập nhật trạng thái chế biến.<br><span class="muted" style="font-size:13px">📝 <b>KDS</b> – <i>Kitchen Display System</i>: màn hình (tablet/TV) đặt trong bếp, hiển thị các món cần làm theo thời gian thực, thay cho phiếu order giấy. Đầu bếp chạm vào màn hình để báo đang nấu / đã xong.</span></li>
     <li>Khách theo dõi trạng thái món realtime.</li>
     <li>Tính tiền, đóng bàn (thanh toán tại quầy).</li>
     <li>Quản trị: menu, bàn + in QR, tài khoản nhân viên, báo cáo cơ bản.</li>
@@ -133,6 +139,7 @@
     <li>Thanh toán online (VNPay/MoMo/VietQR động), giao hàng, đặt bàn trước.</li>
     <li>Tích điểm, khuyến mãi phức tạp, quản lý kho nguyên liệu.</li>
     <li>Nhiều chi nhánh (thiết kế dữ liệu vẫn chừa sẵn <code>store_id</code>).</li>
+    <li>Điều khiển thiết bị tại bàn qua MQTT: làm ở <b>giai đoạn 4</b> (mục 15). Quyền điều khiển của khách <b>tạm thời tắt</b>. Từ GĐ 1 chỉ cần giữ <code>tables</code> có thể đóng vai trò “room” và chừa chỗ trong <code>stores.settings</code>.</li>
   </ul>
 </section>
 
@@ -149,6 +156,7 @@
         <li>Đặt món, gọi thêm</li>
         <li>Theo dõi trạng thái món</li>
         <li>Gọi nhân viên, yêu cầu thanh toán</li>
+        <li style="color:#64748b"><i>Tương lai:</i> điều khiển tiện ích bàn (hiện đang tắt)</li>
       </ul>
     </div>
     <div class="actor a-staff">
@@ -156,15 +164,16 @@
       <div class="sub">Đăng nhập · tablet hoặc điện thoại</div>
       <ul>
         <li>Nhận đơn mới, xác nhận / từ chối / sửa</li>
-        <li>Mở bàn, đóng bàn, chuyển/gộp bàn</li>
+        <li>Mở bàn, đóng bàn, chuyển bàn</li>
         <li>Đánh dấu món đã phục vụ</li>
         <li>Tạo đơn hộ khách</li>
         <li>Tính tiền, in hoá đơn</li>
+        <li>Điều khiển thiết bị của bàn (GĐ 4)</li>
       </ul>
     </div>
     <div class="actor a-kitchen">
       <h4>Đầu bếp (vai trò con của Nhân viên)</h4>
-      <div class="sub">Màn hình bếp KDS · cố định tại bếp</div>
+      <div class="sub">Màn hình bếp <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> · cố định tại bếp</div>
       <ul>
         <li>Xem món đã được xác nhận</li>
         <li>Bắt đầu nấu / xong món</li>
@@ -179,11 +188,12 @@
         <li>Quản lý bàn, khu vực, in QR</li>
         <li>Quản lý nhân viên và phân quyền</li>
         <li>Xem báo cáo doanh thu, món bán chạy</li>
-        <li>Cấu hình quán (giờ mở cửa, VAT, phí dịch vụ…)</li>
+        <li>Cấu hình quán (giờ mở cửa, VAT, phí dịch vụ, PIN, quyền điều khiển thiết bị…)</li>
+        <li>Quản lý thiết bị tại bàn qua MQTT: thêm, sửa, gán bàn, xoá (GĐ 4)</li>
       </ul>
     </div>
   </div>
-  <div class="note"><b>Ghi chú phân quyền:</b> Chủ quán thừa hưởng mọi quyền của Nhân viên. Đầu bếp được tách thành vai trò riêng (<code>KITCHEN</code>) để chỉ thấy màn hình bếp, không thấy tiền.</div>
+  <div class="note"><b>Ghi chú phân quyền:</b> Chủ quán thừa hưởng mọi quyền của Nhân viên. Đầu bếp được tách thành vai trò riêng (<code>KITCHEN</code>) để chỉ thấy màn hình bếp, không thấy tiền và không điều khiển thiết bị.<br><b>Hệ thống ngoài:</b> <i>Thiết bị IoT</i> (công tắc, quạt, điều hoà qua IR hub) giao tiếp với hệ thống qua MQTT broker. Đây không phải người dùng, nhưng là bên tham gia vào các use case điều khiển thiết bị.</div>
 </section>
 
 <!-- 3 -->
@@ -253,12 +263,12 @@
     <li><b>Đặt món:</b> client gửi danh sách món + tuỳ chọn + ghi chú. Server <b>tính lại giá</b> từ DB, không tin giá client gửi.</li>
     <li><b>Tạo đơn:</b> trạng thái <code>PENDING</code>, phát sự kiện realtime tới nhân viên (âm báo + badge).</li>
     <li><b>Nhân viên xử lý:</b> xác nhận cả đơn, sửa số lượng/bỏ món hết, hoặc từ chối kèm lý do.</li>
-    <li><b>Chuyển bếp:</b> đơn <code>CONFIRMED</code> → từng món xuất hiện trên KDS (tuỳ chọn in phiếu bếp).</li>
+    <li><b>Chuyển bếp:</b> đơn <code>CONFIRMED</code> → từng món xuất hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> (tuỳ chọn in phiếu bếp).</li>
     <li><b>Bếp chế biến:</b> cập nhật từng món <code>COOKING</code> → <code>READY</code>.</li>
     <li><b>Phục vụ:</b> nhân viên bưng món, đánh dấu <code>SERVED</code>.</li>
     <li><b>Khách theo dõi:</b> trạng thái cập nhật realtime; khách có thể gọi thêm (tạo đơn mới trong cùng phiên) hoặc yêu cầu thanh toán. Thanh toán xong → đóng phiên.</li>
   </ol>
-  <div class="note">Một <b>phiên bàn</b> (lượt ngồi) có thể có <b>nhiều đơn</b> (lần gọi). Hoá đơn tính tiền được gộp theo phiên, không theo từng đơn.</div>
+  <div class="note">Một <b>phiên bàn</b> (lượt ngồi) có thể có <b>nhiều đơn</b> (lần gọi). Hoá đơn tính tiền được gộp theo phiên, không theo từng đơn.<br>Giai đoạn 4b: mở bàn / đóng bàn có thể <b>tự động bật / tắt thiết bị</b> của bàn (mục 15).</div>
 </section>
 
 <!-- 4 -->
@@ -307,7 +317,58 @@
     <tr><th>Trạng thái phiên bàn</th><th>Ý nghĩa</th></tr>
     <tr><td><code>OPEN</code></td><td>Bàn đang có khách, cho phép đặt món.</td></tr>
     <tr><td><code>BILL_REQUESTED</code></td><td>Khách yêu cầu thanh toán; vẫn cho gọi thêm hoặc khoá tuỳ cấu hình.</td></tr>
-    <tr><td><code>CLOSED</code></td><td>Đã thanh toán; QR của bàn sẽ mở phiên mới cho khách sau.</td></tr>
+    <tr><td><code>CLOSED</code></td><td>Đã thanh toán; QR của bàn sẽ mở phiên mới cho khách sau. Khách mất mọi quyền với bàn (kể cả thiết bị); tuỳ cấu hình thì tự tắt thiết bị của bàn.</td></tr>
+  </table>
+
+  <h3 id="phuc-vu">4.1 Đánh dấu món đã lên (checklist phục vụ)</h3>
+  <p>Trạng thái lưu <b>theo từng món</b>, không theo cả đơn. Ví dụ khách gọi 6 món, mới lên 3: nhân viên tích 3 món đã mang ra, 3 món còn lại vẫn hiện trong danh sách “Chưa lên”. Đơn chỉ chuyển <code>COMPLETED</code> khi mọi món đều <code>SERVED</code> hoặc <code>VOID</code>.</p>
+  <div class="grid2" style="align-items:start">
+    <div><p style="text-align:center;font-weight:600;margin:0 0 6px">Nhân viên – Chi tiết bàn</p><div class="diagram" style="padding:12px"><svg viewBox="0 0 340 480" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto"><rect x="2" y="2" width="336" height="476" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="20" y="32" font-size="15" font-weight="700" fill="#1f2328">Sân 1 · Bàn 3</text><text x="20" y="51" font-size="11" fill="#5d646d">Món đã gọi · <tspan fill="#047857" font-weight="700">đã lên 3/6</tspan></text><g font-size="11" text-anchor="middle"><rect x="20" y="62" width="60" height="24" rx="12" fill="#1f2328"/><text x="50" y="78" fill="#fff" font-weight="600">Tất cả</text><rect x="86" y="62" width="88" height="24" rx="12" fill="#f1f5f9"/><text x="130" y="78" fill="#475569">Chưa lên (3)</text></g><rect x="20" y="98" width="300" height="46" rx="10" fill="#ecfdf5" stroke="#10b981"/><rect x="32" y="111" width="20" height="20" rx="5" fill="#2563eb"/><path d="M37 121l4 4 7-8" stroke="#fff" stroke-width="2.2" fill="none"/><text x="64" y="118" font-size="13" font-weight="600" fill="#1f2328">Lẩu thái <tspan font-weight="400" fill="#64748b">×1</tspan></text><text x="64" y="135" font-size="10.5" fill="#047857">READY · chờ bưng 4'</text><rect x="20" y="150" width="300" height="46" rx="10" fill="#fffbeb" stroke="#f59e0b"/><rect x="32" y="163" width="20" height="20" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/><text x="64" y="170" font-size="13" font-weight="600" fill="#1f2328">Trà đá <tspan font-weight="400" fill="#64748b">×4</tspan></text><text x="64" y="187" font-size="10.5" fill="#b45309">đã lên 2/4</text><rect x="238" y="161" width="24" height="24" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="250" y="178" text-anchor="middle" font-size="14" fill="#475569">−</text><text x="275" y="178" text-anchor="middle" font-size="13" font-weight="700">2</text><rect x="288" y="161" width="24" height="24" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="300" y="178" text-anchor="middle" font-size="14" fill="#475569">+</text><rect x="20" y="202" width="300" height="46" rx="10" fill="#fff" stroke="#e2e8f0"/><rect x="32" y="215" width="20" height="20" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/><text x="64" y="222" font-size="13" font-weight="600" fill="#1f2328">Nước cam <tspan font-weight="400" fill="#64748b">×1</tspan></text><text x="64" y="239" font-size="10.5" fill="#c2410c">Đang nấu</text><text x="20" y="264" font-size="10.5" fill="#94a3b8" font-weight="600">ĐÃ LÊN</text><rect x="20" y="272" width="300" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><rect x="32" y="285" width="20" height="20" rx="5" fill="#10b981"/><path d="M37 295l4 4 7-8" stroke="#fff" stroke-width="2.2" fill="none"/><text x="64" y="292" font-size="13" font-weight="600" fill="#94a3b8" text-decoration="line-through">Gà nướng <tspan font-weight="400" fill="#64748b">×1</tspan></text><text x="64" y="309" font-size="10.5" fill="#64748b">Đã lên 12:31</text><rect x="20" y="324" width="300" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><rect x="32" y="337" width="20" height="20" rx="5" fill="#10b981"/><path d="M37 347l4 4 7-8" stroke="#fff" stroke-width="2.2" fill="none"/><text x="64" y="344" font-size="13" font-weight="600" fill="#94a3b8" text-decoration="line-through">Rau xào <tspan font-weight="400" fill="#64748b">×1</tspan></text><text x="64" y="361" font-size="10.5" fill="#64748b">Đã lên 12:31</text><rect x="20" y="376" width="300" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><rect x="32" y="389" width="20" height="20" rx="5" fill="#10b981"/><path d="M37 399l4 4 7-8" stroke="#fff" stroke-width="2.2" fill="none"/><text x="64" y="396" font-size="13" font-weight="600" fill="#94a3b8" text-decoration="line-through">Cơm chiên <tspan font-weight="400" fill="#64748b">×1</tspan></text><text x="64" y="413" font-size="10.5" fill="#64748b">Đã lên 12:33</text><rect x="20" y="432" width="300" height="34" rx="10" fill="#059669"/><text x="170" y="454" text-anchor="middle" font-size="12.5" fill="#fff" font-weight="600">✓ Đánh dấu đã lên (đã chọn 1)</text></svg></div></div>
+    <div><p style="text-align:center;font-weight:600;margin:0 0 6px">Khách – Món đã gọi</p><div class="diagram" style="padding:12px"><svg viewBox="0 0 340 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto"><rect x="2" y="2" width="336" height="326" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="20" y="32" font-size="15" font-weight="700" fill="#1f2328">Món đã gọi</text><text x="20" y="51" font-size="11" fill="#5d646d">Quán X · Sân 1 · Bàn 3</text><rect x="20" y="62" width="300" height="10" rx="5" fill="#e2e8f0"/><rect x="20" y="62" width="150" height="10" rx="5" fill="#10b981"/><text x="20" y="92" font-size="12" fill="#047857" font-weight="700">Đã lên 3/6 món</text><line x1="20" y1="136" x2="320" y2="136" stroke="#f1f5f9"/><text x="20" y="126" font-size="13" fill="#1f2328">Gà nướng</text><text x="320" y="126" font-size="11.5" text-anchor="end" fill="#047857" font-weight="600">Đã lên</text><line x1="20" y1="170" x2="320" y2="170" stroke="#f1f5f9"/><text x="20" y="160" font-size="13" fill="#1f2328">Rau xào</text><text x="320" y="160" font-size="11.5" text-anchor="end" fill="#047857" font-weight="600">Đã lên</text><line x1="20" y1="204" x2="320" y2="204" stroke="#f1f5f9"/><text x="20" y="194" font-size="13" fill="#1f2328">Cơm chiên</text><text x="320" y="194" font-size="11.5" text-anchor="end" fill="#047857" font-weight="600">Đã lên</text><line x1="20" y1="238" x2="320" y2="238" stroke="#f1f5f9"/><text x="20" y="228" font-size="13" fill="#1f2328">Lẩu thái</text><text x="320" y="228" font-size="11.5" text-anchor="end" fill="#0369a1" font-weight="600">Sắp mang ra</text><line x1="20" y1="272" x2="320" y2="272" stroke="#f1f5f9"/><text x="20" y="262" font-size="13" fill="#1f2328">Trà đá ×4</text><text x="320" y="262" font-size="11.5" text-anchor="end" fill="#b45309" font-weight="600">Đã lên 2/4</text><line x1="20" y1="306" x2="320" y2="306" stroke="#f1f5f9"/><text x="20" y="296" font-size="13" fill="#1f2328">Nước cam</text><text x="320" y="296" font-size="11.5" text-anchor="end" fill="#c2410c" font-weight="600">Đang chuẩn bị</text></svg></div></div>
+  </div>
+  <table>
+    <tr><th>Quy tắc</th><th>Mô tả</th></tr>
+    <tr><td><b>Gộp theo phiên bàn</b></td><td>Checklist hiện mọi món của phiên (gộp các lần gọi thêm), không bắt nhân viên mở từng đơn.</td></tr>
+    <tr><td><b>Sắp xếp</b></td><td>Món <code>READY</code> (bếp đã xong, đang chờ bưng) lên đầu và tô xanh; tiếp theo là món đang nấu / chờ nấu; món đã lên xuống cuối, gạch ngang. Bộ lọc mặc định “Chưa lên”.</td></tr>
+    <tr><td><b>Tích nhiều món một lần</b></td><td>Chọn nhiều ô rồi bấm “Đánh dấu đã lên”. Có <b>hoàn tác trong 5 giây</b> và sửa lại sau đó (bỏ tích → món quay về <code>READY</code>, có ghi log).</td></tr>
+    <tr><td><b>Lên một phần số lượng</b></td><td>Món có số lượng &gt; 1 (Trà đá ×4) có bộ đếm để ghi số đã lên (<code>served_quantity</code>). Món chỉ <code>SERVED</code> khi <code>served_quantity = quantity</code>.</td></tr>
+    <tr><td><b>Món không qua bếp</b></td><td>Nước đóng chai, khăn lạnh… (cờ <code>menu_items.skip_kitchen</code>) không hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>; nhân viên tích thẳng từ <code>QUEUED</code> sang <code>SERVED</code>.</td></tr>
+    <tr><td><b>Tích món chưa READY</b></td><td>Cho phép tích “đã lên” cả khi món còn <code>QUEUED</code> / <code>COOKING</code>; hệ thống tự cập nhật <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> để bếp không làm lại món đó. Chi tiết ở phần <a href="#tich-chua-ready">“Tích món chưa READY”</a> bên dưới.</td></tr>
+    <tr><td><b>Cảnh báo chờ bưng</b></td><td>Món <code>READY</code> quá X phút (mặc định 3) mà chưa được tích: thẻ bàn trên sơ đồ nhấp nháy, gửi nhắc nhân viên.</td></tr>
+    <tr><td><b>Badge trên sơ đồ bàn</b></td><td>Bàn còn món chưa lên hiện badge “còn 3 món”; có món <code>READY</code> thì badge đổi màu xanh “có món chờ bưng”.</td></tr>
+    <tr><td><b>Phía khách</b></td><td>Thanh tiến độ “Đã lên 3/6 món”, trạng thái từng món bằng ngôn ngữ thân thiện (Đang chuẩn bị / Sắp mang ra / Đã lên); cập nhật realtime.</td></tr>
+    <tr><td><b>Khi tính tiền</b></td><td>Nếu còn món chưa lên: cảnh báo “Còn 2 món chưa lên – huỷ món hay chờ?”. Món <code>VOID</code> không tính tiền.</td></tr>
+  </table>
+
+  <h3 id="tich-chua-ready">Tích món chưa READY</h3>
+  <p>Luồng chuẩn của một món:</p>
+<p class="muted" style="font-size:13px;margin:4px 0">📝 <b>KDS</b> (Kitchen Display System) = màn hình hiển thị món ở bếp; đầu bếp chạm vào để chuyển món sang “đang nấu” / “xong”.</p>
+<pre>QUEUED (chờ nấu) → COOKING (đang nấu) → READY (bếp xong) → SERVED (đã lên bàn)
+└──────────── bếp bấm trên KDS ────────────┘               └─ nhân viên tích ─┘</pre>
+  <p>Theo luồng chuẩn, nhân viên chỉ tích “đã lên” sau khi bếp bấm <code>READY</code>. Quy tắc này cho phép nhân viên tích <b>ngay cả khi món còn <code>QUEUED</code> hoặc <code>COOKING</code></b>, vì thực tế món có thể đến bàn mà không đi qua bước bếp bấm xong.</p>
+  <table>
+    <tr><th>Tình huống thực tế</th><th>Ví dụ</th></tr>
+    <tr><td>Món có sẵn ở quầy</td><td>Khách gọi 1 lon Coca, 1 đĩa lạc rang: nhân viên lấy luôn ở tủ / quầy mang ra, không chờ bếp.</td></tr>
+    <tr><td>Bếp quên bấm READY</td><td>Bếp nấu xong đặt lên quầy nhưng quên chạm READY trên màn hình; nhân viên vẫn bưng ra và tích.</td></tr>
+    <tr><td>Nhân viên tự làm</td><td>Quán nhỏ, nhân viên phục vụ tự pha trà đá, cà phê.</td></tr>
+  </table>
+  <p><b>Nếu không cho phép</b>, món bị kẹt ở “chưa lên” dù khách đã có món: checklist sai, khách thấy “Đã lên 3/5” trong khi thực tế đã đủ, và khi tính tiền hệ thống lại cảnh báo “còn món chưa lên”.</p>
+  <p><b>“Tự cập nhật <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>”</b>: khi nhân viên tích món là <code>SERVED</code>, thẻ món đó trên màn hình bếp <b>tự biến mất / chuyển sang đã xong</b> (sự kiện realtime <code>item.served</code> tới room bếp). Nếu không, bếp vẫn thấy “Coca ×1 – chờ làm” và làm thêm, gây trùng món, tốn nguyên liệu.</p>
+  <table>
+    <tr><th>Rủi ro</th><th>Cách chặn</th></tr>
+    <tr><td>Tích nhầm → món biến khỏi <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> → bếp không làm → khách thiếu món</td><td>
+      <ul style="margin:0">
+        <li>Tích món đang <code>COOKING</code> → hỏi lại: <i>“Bếp đang làm món này, chắc chắn đã mang ra?”</i>. Món <code>QUEUED</code> hoặc <code>READY</code> thì không hỏi.</li>
+        <li>Hoàn tác trong 5 giây; bỏ tích sau đó thì món <b>quay lại KDS</b> ở trạng thái trước khi tích.</li>
+        <li>Ghi log: ai tích, lúc nào, món đang ở trạng thái nào khi bị tích (<code>served_from_status</code>).</li>
+        <li>KDS hiện thông báo nhỏ “Bàn T1-03: Coca đã được nhân viên mang ra” để bếp biết vì sao thẻ biến mất.</li>
+      </ul></td></tr>
+  </table>
+  <table>
+    <tr><th></th><th><code>skip_kitchen</code> (cấu hình món)</th><th>Tích món chưa READY</th></tr>
+    <tr><td>Bản chất</td><td>Cài đặt <b>cố định</b> cho món không bao giờ qua bếp</td><td>Xử lý <b>từng lần cụ thể</b></td></tr>
+    <tr><td>Ví dụ</td><td>Nước đóng chai, khăn lạnh</td><td>Món bình thường vẫn qua bếp, nhưng lần này nhân viên tự lấy</td></tr>
+    <tr><td>Hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>?</td><td>Không bao giờ</td><td>Có, và tự ẩn khi nhân viên tích</td></tr>
   </table>
 </section>
 
@@ -316,138 +377,102 @@
   <h2><span class="num">5</span>Use case theo tác nhân</h2>
   <h3>5.1 Sơ đồ use case tổng quan</h3>
   <div class="diagram">
-  <svg viewBox="0 0 980 760" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12">
+  <svg viewBox="0 0 980 900" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12">
     <defs>
       <marker id="uc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
       <marker id="uc-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ea580c"/></marker>
       <marker id="uc-gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L11 6L0 12z" fill="#fff" stroke="#7c3aed" stroke-width="1.3"/></marker>
+      <marker id="uc-iot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0891b2"/></marker>
     </defs>
-
-    <!-- system boundary -->
-    <rect x="140" y="15" width="700" height="730" rx="14" fill="#fcfcfb" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="140" y="15" width="700" height="870" rx="14" fill="#fcfcfb" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="490" y="36" text-anchor="middle" font-weight="700" fill="#475569" font-size="13">Hệ thống gọi món QR</text>
-    <line x1="150" y1="458" x2="830" y2="458" stroke="#d6d3cd" stroke-dasharray="6 5"/>
-    
-
-    <!-- actor associations -->
-    <g stroke="#93a3b8" stroke-width="1">
-      <path d="M82 220L205 70M82 220L205 120M82 220L205 170M82 220L205 220M82 220L205 270M82 220L205 320M82 220L205 370"/>
-      <path d="M898 220L785 70M898 220L785 120M898 220L785 170M898 220L785 220M898 220L785 270M898 220L785 320M898 220L785 370"/>
-      <path d="M82 560L205 510M82 560L205 560M82 560L205 610"/>
-      <path d="M898 610L785 510M898 610L785 560M898 610L785 610M898 610L785 660M898 610L785 710"/>
-    </g>
-
-    <!-- use cases: Khách -->
-    <g fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2">
-      <ellipse cx="310" cy="70" rx="105" ry="19"/><ellipse cx="310" cy="120" rx="105" ry="19"/>
-      <ellipse cx="310" cy="170" rx="105" ry="19"/><ellipse cx="310" cy="220" rx="105" ry="19" stroke-width="2"/>
-      <ellipse cx="310" cy="270" rx="105" ry="19"/><ellipse cx="310" cy="320" rx="105" ry="19"/>
-      <ellipse cx="310" cy="370" rx="105" ry="19"/>
-      <ellipse cx="310" cy="420" rx="105" ry="19" stroke-dasharray="4 3"/>
-    </g>
-    <g text-anchor="middle" fill="#1f2328">
-      <text x="310" y="74">Quét QR vào bàn</text><text x="310" y="124">Xem &amp; tìm món</text>
-      <text x="310" y="174">Quản lý giỏ hàng</text><text x="310" y="224" font-weight="700">Đặt món</text>
-      <text x="310" y="274">Theo dõi trạng thái đơn</text><text x="310" y="324">Huỷ đơn chưa duyệt</text>
-      <text x="310" y="374">Gọi NV / yêu cầu thanh toán</text><text x="310" y="424">Nhập mã PIN bàn</text>
-    </g>
-
-    <!-- use cases: Nhân viên -->
-    <g fill="#e6f6f0" stroke="#059669" stroke-width="1.2">
-      <ellipse cx="680" cy="70" rx="105" ry="19"/><ellipse cx="680" cy="120" rx="105" ry="19"/>
-      <ellipse cx="680" cy="170" rx="105" ry="19" stroke-width="2"/><ellipse cx="680" cy="220" rx="105" ry="19"/>
-      <ellipse cx="680" cy="270" rx="105" ry="19"/><ellipse cx="680" cy="320" rx="105" ry="19"/>
-      <ellipse cx="680" cy="370" rx="105" ry="19"/>
-      <ellipse cx="680" cy="420" rx="105" ry="19" stroke-dasharray="4 3"/>
-    </g>
-    <g text-anchor="middle" fill="#1f2328">
-      <text x="680" y="74">Đăng nhập / PIN NV</text><text x="680" y="124">Xem sơ đồ bàn</text>
-      <text x="680" y="174" font-weight="700">Duyệt đơn</text><text x="680" y="224">Tạo đơn hộ khách</text>
-      <text x="680" y="274">Mở / đóng / chuyển / gộp bàn</text><text x="680" y="324">Phục vụ món</text>
-      <text x="680" y="374">Tính tiền &amp; in bill</text><text x="680" y="424">Xác nhận tại bàn</text>
-    </g>
-
-    <!-- use cases: Bếp -->
-    <g fill="#fff1e8" stroke="#c2410c" stroke-width="1.2">
-      <ellipse cx="310" cy="510" rx="105" ry="19"/><ellipse cx="310" cy="560" rx="105" ry="19"/><ellipse cx="310" cy="610" rx="105" ry="19"/>
-    </g>
-    <g text-anchor="middle" fill="#1f2328">
-      <text x="310" y="514">Xem hàng đợi món</text><text x="310" y="564">Cập nhật chế biến</text><text x="310" y="614">Báo hết món</text>
-    </g>
-
-    <!-- use cases: Chủ quán -->
-    <g fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2">
-      <ellipse cx="680" cy="510" rx="105" ry="19"/><ellipse cx="680" cy="560" rx="105" ry="19"/><ellipse cx="680" cy="610" rx="105" ry="19"/>
-      <ellipse cx="680" cy="660" rx="105" ry="19"/><ellipse cx="680" cy="710" rx="105" ry="19"/>
-    </g>
-    <g text-anchor="middle" fill="#1f2328">
-      <text x="680" y="514">Quản lý menu</text><text x="680" y="564">Quản lý bàn &amp; in QR</text><text x="680" y="614">Quản lý nhân viên</text>
-      <text x="680" y="664">Xem báo cáo</text><text x="680" y="714">Cấu hình quán (bật/tắt PIN)</text>
-    </g>
-
-    <!-- extend relations -->
+    <line x1="150" y1="508" x2="830" y2="508" stroke="#d6d3cd" stroke-dasharray="6 5"/>
+    <g stroke="#93a3b8" stroke-width="1" fill="none"><path d="M82 220L205 70 M82 220L205 120 M82 220L205 170 M82 220L205 220 M82 220L205 270 M82 220L205 320 M82 220L205 370 M82 220L205 420 M82 220L205 470 M898 220L785 70 M898 220L785 120 M898 220L785 170 M898 220L785 220 M898 220L785 270 M898 220L785 320 M898 220L785 370 M898 220L785 420 M898 220L785 470 M82 615L205 565 M82 615L205 615 M82 615L205 665 M898 690L785 565 M898 690L785 615 M898 690L785 665 M898 690L785 715 M898 690L785 765 M898 690L785 815"/></g>
+    <ellipse cx="310" cy="70" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="74" text-anchor="middle" fill="#1f2328">Quét QR vào bàn</text>
+    <ellipse cx="310" cy="120" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="124" text-anchor="middle" fill="#1f2328">Xem &amp; tìm món</text>
+    <ellipse cx="310" cy="170" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="174" text-anchor="middle" fill="#1f2328">Quản lý giỏ hàng</text>
+    <ellipse cx="310" cy="220" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/><text x="310" y="224" text-anchor="middle" fill="#1f2328" font-weight="700">Đặt món</text>
+    <ellipse cx="310" cy="270" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="274" text-anchor="middle" fill="#1f2328">Theo dõi trạng thái đơn</text>
+    <ellipse cx="310" cy="320" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="324" text-anchor="middle" fill="#1f2328">Huỷ đơn chưa duyệt</text>
+    <ellipse cx="310" cy="370" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2"/><text x="310" y="374" text-anchor="middle" fill="#1f2328">Gọi NV / yêu cầu thanh toán</text>
+    <ellipse cx="310" cy="420" rx="105" ry="19" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/><text x="310" y="424" text-anchor="middle" fill="#1f2328">Nhập mã PIN bàn</text>
+    <ellipse cx="310" cy="470" rx="105" ry="19" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/><text x="310" y="474" text-anchor="middle" fill="#475569">Tiện ích bàn (tương lai)</text>
+    <ellipse cx="680" cy="70" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="74" text-anchor="middle" fill="#1f2328">Đăng nhập / PIN NV</text>
+    <ellipse cx="680" cy="120" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="124" text-anchor="middle" fill="#1f2328">Xem sơ đồ bàn</text>
+    <ellipse cx="680" cy="170" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="2"/><text x="680" y="174" text-anchor="middle" fill="#1f2328" font-weight="700">Duyệt đơn</text>
+    <ellipse cx="680" cy="220" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="224" text-anchor="middle" fill="#1f2328">Tạo đơn hộ khách</text>
+    <ellipse cx="680" cy="270" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="274" text-anchor="middle" fill="#1f2328">Mở / đóng / chuyển bàn</text>
+    <ellipse cx="680" cy="320" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="324" text-anchor="middle" fill="#1f2328">Phục vụ món</text>
+    <ellipse cx="680" cy="370" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2"/><text x="680" y="374" text-anchor="middle" fill="#1f2328">Tính tiền &amp; in bill</text>
+    <ellipse cx="680" cy="420" rx="105" ry="19" fill="#e6f6f0" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 3"/><text x="680" y="424" text-anchor="middle" fill="#1f2328">Xác nhận tại bàn</text>
+    <ellipse cx="680" cy="470" rx="105" ry="19" fill="#f1f5f9" stroke="#059669" stroke-width="1.2"/><text x="680" y="474" text-anchor="middle" fill="#475569">Điều khiển thiết bị bàn</text>
+    <ellipse cx="310" cy="565" rx="105" ry="19" fill="#fff1e8" stroke="#c2410c" stroke-width="1.2"/><text x="310" y="569" text-anchor="middle" fill="#1f2328">Xem hàng đợi món</text>
+    <ellipse cx="310" cy="615" rx="105" ry="19" fill="#fff1e8" stroke="#c2410c" stroke-width="1.2"/><text x="310" y="619" text-anchor="middle" fill="#1f2328">Cập nhật chế biến</text>
+    <ellipse cx="310" cy="665" rx="105" ry="19" fill="#fff1e8" stroke="#c2410c" stroke-width="1.2"/><text x="310" y="669" text-anchor="middle" fill="#1f2328">Báo hết món</text>
+    <ellipse cx="680" cy="565" rx="105" ry="19" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="569" text-anchor="middle" fill="#1f2328">Quản lý menu</text>
+    <ellipse cx="680" cy="615" rx="105" ry="19" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="619" text-anchor="middle" fill="#1f2328">Quản lý bàn &amp; in QR</text>
+    <ellipse cx="680" cy="665" rx="105" ry="19" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="669" text-anchor="middle" fill="#1f2328">Quản lý nhân viên</text>
+    <ellipse cx="680" cy="715" rx="105" ry="19" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="719" text-anchor="middle" fill="#1f2328">Xem báo cáo</text>
+    <ellipse cx="680" cy="765" rx="105" ry="19" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="769" text-anchor="middle" fill="#1f2328">Cấu hình quán (PIN, thiết bị)</text>
+    <ellipse cx="680" cy="815" rx="105" ry="19" fill="#f1f5f9" stroke="#7c3aed" stroke-width="1.2"/><text x="680" y="819" text-anchor="middle" fill="#475569">Quản lý thiết bị tại bàn</text>
     <g stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="5 4" marker-end="url(#uc-ar)">
       <path d="M205 420C158 392 158 252 204 226"/>
       <path d="M785 420C826 392 826 206 786 176"/>
     </g>
-    
-
-    <!-- business flow between actors -->
     <g stroke="#ea580c" stroke-width="1.6" fill="none" stroke-dasharray="7 4" marker-end="url(#uc-flow)">
       <path d="M415 216L574 174"/>
-      <path d="M600 187L418 500"/>
-      <path d="M415 556L577 326"/>
+      <path d="M600 187L418 558"/>
+      <path d="M415 612L577 326"/>
     </g>
-    <g font-size="11" fill="#c2410c" font-weight="600" stroke="#fcfcfb" stroke-width="4" paint-order="stroke">
-      <text x="440" y="186">① đơn PENDING</text>
-      <text x="526" y="298" text-anchor="end">② CONFIRMED → bếp</text>
-      <text x="486" y="452">③ READY → phục vụ</text>
+    <g stroke="#0891b2" stroke-width="1.5" fill="none" stroke-dasharray="3 3" marker-end="url(#uc-iot)">
+      <path d="M415 470H573"/>
     </g>
-
-    <!-- actors -->
-    <g stroke="#2563eb" stroke-width="2" fill="none">
-      <circle cx="60" cy="193" r="11"/><path d="M60 204V236M42 214H78M60 236L46 258M60 236L74 258"/>
+    <g stroke="#fcfcfb" stroke-width="4" paint-order="stroke">
+      <g font-size="11" fill="#94a3b8" font-weight="600" text-anchor="middle">
+        <text x="310" y="45">USE CASE CỦA KHÁCH</text><text x="680" y="45">USE CASE CỦA NHÂN VIÊN</text>
+        <text x="310" y="535">USE CASE CỦA BẾP</text><text x="680" y="535">USE CASE CỦA CHỦ QUÁN</text>
+      </g>
+      <g font-size="10.5" fill="#64748b">
+        <text transform="translate(168 330) rotate(-90)" text-anchor="middle">«extend» khi bật PIN</text>
+        <text transform="translate(834 300) rotate(90)" text-anchor="middle">«extend» khi tắt PIN</text>
+      </g>
+      <g font-size="11" fill="#c2410c" font-weight="600">
+        <text x="440" y="186">① đơn PENDING</text>
+        <text x="526" y="298" text-anchor="end">② CONFIRMED → bếp</text>
+        <text x="470" y="590">③ READY → phục vụ</text>
+      </g>
+      <g font-size="10.5" fill="#0e7490" font-weight="600" text-anchor="middle">
+        <text x="494" y="462">cùng lệnh MQTT</text>
+      </g>
     </g>
-    <text x="60" y="276" text-anchor="middle" font-weight="700" fill="#2563eb" font-size="13">Khách</text>
-
-    <g stroke="#059669" stroke-width="2" fill="none">
-      <circle cx="920" cy="193" r="11"/><path d="M920 204V236M902 214H938M920 236L906 258M920 236L934 258"/>
+    <g stroke="#2563eb" stroke-width="2" fill="none"><circle cx="60" cy="193" r="11"/><path d="M60 204V236M42 214H78M60 236L46 258M60 236L74 258"/></g><text x="60" y="276" text-anchor="middle" font-weight="700" fill="#2563eb" font-size="13">Khách</text>
+    <g stroke="#059669" stroke-width="2" fill="none"><circle cx="920" cy="193" r="11"/><path d="M920 204V236M902 214H938M920 236L906 258M920 236L934 258"/></g><text x="920" y="276" text-anchor="middle" font-weight="700" fill="#059669" font-size="13">Nhân viên</text>
+    <g stroke="#c2410c" stroke-width="2" fill="none"><circle cx="60" cy="588" r="11"/><path d="M60 599V631M42 609H78M60 631L46 653M60 631L74 653"/></g><text x="60" y="671" text-anchor="middle" font-weight="700" fill="#c2410c" font-size="13">Đầu bếp</text>
+    <g stroke="#7c3aed" stroke-width="2" fill="none"><circle cx="920" cy="663" r="11"/><path d="M920 674V706M902 684H938M920 706L906 728M920 706L934 728"/></g><text x="920" y="746" text-anchor="middle" font-weight="700" fill="#7c3aed" font-size="13">Chủ quán</text>
+    <path d="M920 648V284" stroke="#7c3aed" stroke-width="1.4" fill="none" marker-end="url(#uc-gen)"/>
+    <text transform="translate(946 470) rotate(90)" text-anchor="middle" font-size="10.5" fill="#7c3aed">kế thừa quyền Nhân viên</text>
+    <g>
+      <rect x="862" y="790" width="112" height="64" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.4"/>
+      <text x="918" y="810" text-anchor="middle" font-size="10.5" fill="#0e7490">«hệ thống ngoài»</text>
+      <text x="918" y="827" text-anchor="middle" font-weight="700" fill="#0e7490">Thiết bị IoT</text>
+      <text x="918" y="843" text-anchor="middle" font-size="10.5" fill="#0e7490">qua MQTT</text>
     </g>
-    <text x="920" y="276" text-anchor="middle" font-weight="700" fill="#059669" font-size="13">Nhân viên</text>
-
-    <g stroke="#c2410c" stroke-width="2" fill="none">
-      <circle cx="60" cy="533" r="11"/><path d="M60 544V576M42 554H78M60 576L46 598M60 576L74 598"/>
-    </g>
-    <text x="60" y="616" text-anchor="middle" font-weight="700" fill="#c2410c" font-size="13">Đầu bếp</text>
-
-    <g stroke="#7c3aed" stroke-width="2" fill="none">
-      <circle cx="920" cy="583" r="11"/><path d="M920 594V626M902 604H938M920 626L906 648M920 626L934 648"/>
-    </g>
-    <text x="920" y="666" text-anchor="middle" font-weight="700" fill="#7c3aed" font-size="13">Chủ quán</text>
-
-    <g font-size="11" fill="#94a3b8" font-weight="600" text-anchor="middle" stroke="#fcfcfb" stroke-width="4" paint-order="stroke">
-      <text x="310" y="45">USE CASE CỦA KHÁCH</text><text x="680" y="45">USE CASE CỦA NHÂN VIÊN</text>
-      <text x="310" y="482">USE CASE CỦA BẾP</text><text x="680" y="482">USE CASE CỦA CHỦ QUÁN</text>
-    </g>
-    <g font-size="10.5" fill="#64748b" stroke="#fcfcfb" stroke-width="4" paint-order="stroke">
-      <text transform="translate(168 330) rotate(-90)" text-anchor="middle">«extend» khi bật PIN</text>
-      <text transform="translate(834 300) rotate(90)" text-anchor="middle">«extend» khi tắt PIN</text>
-    </g>
-    <!-- generalization: Chủ quán kế thừa Nhân viên -->
-    <path d="M920 568V284" stroke="#7c3aed" stroke-width="1.4" fill="none" marker-end="url(#uc-gen)"/>
-    <text transform="translate(946 430) rotate(90)" text-anchor="middle" font-size="10.5" fill="#7c3aed">kế thừa quyền Nhân viên</text>
-  </svg>
+    <path d="M785 818L860 822" stroke="#0891b2" stroke-width="1.4" fill="none"/>
+    </svg>
   </div>
   <div class="grid2" style="font-size:13.5px">
     <div class="card"><h4>Cách đọc sơ đồ</h4><ul>
       <li><b>Hình người</b>: tác nhân. <b>Hình elip</b>: chức năng (use case). Đường xám nối tác nhân với chức năng họ dùng.</li>
-      <li><b>Elip viền nét đứt</b>: chức năng chỉ xuất hiện tuỳ theo cấu hình PIN (mục 8.1).</li>
+      <li><b>Elip viền nét đứt</b>: chức năng chỉ xuất hiện tuỳ theo cấu hình (PIN bàn – mục 8.1, quyền khách điều khiển thiết bị – mục 15.2).</li>
+      <li><b>Elip nền xám</b>: chức năng điều khiển thiết bị, thuộc giai đoạn 4 (mục 15). “Tiện ích bàn” của khách hiện <b>đang tắt</b>.</li>
+      <li><b>Hộp xanh ngọc “Thiết bị IoT”</b>: hệ thống bên ngoài, giao tiếp qua MQTT thông qua Backend.</li>
       <li><b>Mũi tên tam giác rỗng</b>: Chủ quán kế thừa toàn bộ quyền của Nhân viên.</li>
     </ul></div>
     <div class="card"><h4>Luồng nối giữa các tác nhân (mũi tên cam)</h4><ul>
       <li>① Khách <b>Đặt món</b> → tạo đơn chờ Nhân viên <b>Duyệt đơn</b>.</li>
       <li>② Đơn được xác nhận → hiện ở <b>hàng đợi món</b> của Bếp.</li>
       <li>③ Bếp nấu xong → Nhân viên <b>phục vụ món</b> ra bàn.</li>
+      <li><span style="color:#0e7490">Nét chấm xanh</span>: “Tiện ích bàn” của khách (khi được mở) dùng chung luồng lệnh MQTT với “Điều khiển thiết bị bàn” của nhân viên, chỉ khác phần kiểm tra quyền.</li>
     </ul></div>
   </div>
 
@@ -466,9 +491,9 @@
     <tr><td class="id">UC-N02</td><td>Nhân viên</td><td>Xem sơ đồ bàn</td><td>Trạng thái từng bàn: trống / có khách / có đơn chờ / yêu cầu tính tiền.</td></tr>
     <tr><td class="id">UC-N03</td><td>Nhân viên</td><td>Duyệt đơn</td><td>Xác nhận, sửa (bớt món, đổi số lượng), hoặc từ chối kèm lý do.</td></tr>
     <tr><td class="id">UC-N04</td><td>Nhân viên</td><td>Tạo đơn hộ khách</td><td>Cho khách không dùng điện thoại; đơn tạo bởi NV được CONFIRMED luôn.</td></tr>
-    <tr><td class="id">UC-N05</td><td>Nhân viên</td><td>Mở / đóng / chuyển / gộp bàn</td><td>Quản lý vòng đời phiên bàn.</td></tr>
-    <tr><td class="id">UC-N06</td><td>Nhân viên</td><td>Phục vụ món</td><td>Đánh dấu món READY → SERVED.</td></tr>
-    <tr><td class="id">UC-N07</td><td>Nhân viên</td><td>Tính tiền</td><td>Xem hoá đơn gộp theo phiên, áp giảm giá, ghi nhận phương thức thanh toán, in bill.</td></tr>
+    <tr><td class="id">UC-N05</td><td>Nhân viên</td><td>Mở / đóng / chuyển bàn</td><td>Quản lý vòng đời phiên bàn. <b>Không có gộp bàn</b>: khách ngồi ghép thì mỗi bàn tính riêng, gộp hoá đơn lúc thanh toán (xem 12).</td></tr>
+    <tr><td class="id">UC-N06</td><td>Nhân viên</td><td>Phục vụ món</td><td>Checklist theo bàn: tích các món đã mang ra (một phần hoặc toàn bộ số lượng), món còn thiếu vẫn ở danh sách “Chưa lên” (mục 4.1).</td></tr>
+    <tr><td class="id">UC-N07</td><td>Nhân viên</td><td>Tính tiền</td><td>Xem hoá đơn gộp theo phiên, <b>gộp hoá đơn nhiều bàn</b> khi khách ngồi ghép, áp giảm giá, ghi nhận phương thức thanh toán, in bill.</td></tr>
     <tr><td class="id">UC-N08</td><td>Nhân viên</td><td>Xác nhận tại bàn</td><td>Mở rộng của “Duyệt đơn”, chỉ có khi chủ quán tắt PIN: ra bàn hỏi khách đã đặt đủ món chưa rồi xác nhận.</td></tr>
     <tr><td class="id">UC-B01</td><td>Bếp</td><td>Xem hàng đợi món</td><td>Món đã xác nhận, sắp theo thời gian, nhóm theo bàn hoặc theo món.</td></tr>
     <tr><td class="id">UC-B02</td><td>Bếp</td><td>Cập nhật chế biến</td><td>COOKING → READY; báo nhân viên mang ra.</td></tr>
@@ -478,6 +503,9 @@
     <tr><td class="id">UC-C03</td><td>Chủ quán</td><td>Quản lý nhân viên</td><td>Tạo tài khoản, gán vai trò, khoá tài khoản.</td></tr>
     <tr><td class="id">UC-C04</td><td>Chủ quán</td><td>Báo cáo</td><td>Doanh thu theo ngày/ca, món bán chạy, số đơn bị từ chối, thời gian ra món TB.</td></tr>
     <tr><td class="id">UC-C05</td><td>Chủ quán</td><td>Cấu hình quán</td><td>Tên, logo, giờ mở cửa, VAT, phí phục vụ, chế độ mở bàn, <b>bật/tắt yêu cầu mã PIN bàn</b> (mục 8.1).</td></tr>
+    <tr><td class="id">UC-C06</td><td>Chủ quán</td><td>Quản lý thiết bị tại bàn</td><td>Thêm, sửa thông tin, gán bàn, gỡ, xoá thiết bị qua MQTT (mục 15). <span class="tag later">GĐ 4</span></td></tr>
+    <tr><td class="id">UC-N13</td><td>Nhân viên</td><td>Điều khiển thiết bị tại bàn</td><td>Bật/tắt công tắc, quạt, điều hoà của bàn; “Tắt tất cả”. <span class="tag later">GĐ 4</span></td></tr>
+    <tr><td class="id">UC-K09</td><td>Khách</td><td>Điều khiển tiện ích bàn</td><td><b>Hiện đang tắt.</b> Chỉ mở khi chủ quán cho phép, trong giới hạn từng thiết bị. <span class="tag later">GĐ 4b</span></td></tr>
   </table>
 </section>
 
@@ -493,7 +521,7 @@
     <tr><td class="id">FR-K04</td><td>Chi tiết món: chọn tuỳ chọn bắt buộc/không bắt buộc (size, mức đá, topping có giá cộng thêm), ghi chú tự do (giới hạn 200 ký tự).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K05</td><td>Giỏ hàng nổi ở đáy màn hình với tổng số món + tạm tính; giỏ lưu localStorage theo bàn, mất khi phiên bàn đóng.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K06</td><td>Màn xác nhận trước khi gửi; chặn bấm nhiều lần (idempotency key).</td><td><span class="tag mvp">MVP</span></td></tr>
-    <tr><td class="id">FR-K07</td><td>Màn “Món đã gọi” theo dõi trạng thái realtime; nếu đơn bị từ chối hiện lý do.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-K07</td><td>Màn “Món đã gọi” theo dõi trạng thái realtime, có thanh tiến độ “Đã lên x/y món”; nếu đơn bị từ chối hiện lý do.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K08</td><td>Nút “Gọi nhân viên” và “Yêu cầu thanh toán” (chống spam: tối đa 1 lần / 60 giây).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K09</td><td>Giỏ chung cho cả bàn (nhiều điện thoại cùng thấy, đồng bộ realtime).</td><td><span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-K10</td><td>Đa ngôn ngữ Việt/Anh cho khách du lịch.</td><td><span class="tag later">Sau</span></td></tr>
@@ -509,18 +537,25 @@
     <tr><td class="id">FR-N04</td><td>Duyệt đơn: xác nhận toàn bộ / sửa số lượng / bỏ món / từ chối (chọn lý do có sẵn hoặc nhập).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N05</td><td>Hai nhân viên không thể duyệt cùng một đơn (khoá lạc quan theo <code>version</code>).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N06</td><td>Tạo đơn hộ khách từ menu; đơn tự CONFIRMED.</td><td><span class="tag mvp">MVP</span></td></tr>
-    <tr><td class="id">FR-N07</td><td>Mở bàn, đóng bàn, chuyển bàn, gộp bàn.</td><td><span class="tag mvp">MVP</span> chuyển/gộp: <span class="tag later">Sau</span></td></tr>
+    <tr><td class="id">FR-N07</td><td>Mở bàn, đóng bàn, chuyển bàn (khách đổi chỗ: chuyển cả phiên sang bàn trống). <b>Không làm chức năng gộp bàn.</b></td><td><span class="tag mvp">MVP</span> chuyển bàn: <span class="tag later">Sau</span></td></tr>
+    <tr><td class="id">FR-N18</td><td><b>Gộp hoá đơn khi thanh toán</b>: khách ngồi ghép nhiều bàn (kê Bàn 2 sang Bàn 1) mà mỗi bàn tự gọi món thì mỗi bàn vẫn là một phiên riêng, món tính riêng theo bàn. Khi thanh toán, nhân viên chọn thêm các bàn cần gộp → một hoá đơn chung (bill liệt kê món theo từng bàn), thanh toán xong thì đóng tất cả các phiên đã gộp. Cho phép tách lại trước khi chốt.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N08</td><td>Hoá đơn tạm tính theo phiên; giảm giá (% hoặc số tiền, cần quyền); ghi nhận tiền mặt / chuyển khoản / thẻ; in bill.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N09</td><td>Huỷ món đã xác nhận phải nhập lý do và được ghi log.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N13</td><td>Checklist món theo phiên bàn: gộp mọi lần gọi, lọc “Chưa lên”, món READY lên đầu (mục 4.1).</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N14</td><td>Tích nhiều món một lần “Đánh dấu đã lên”; hoàn tác 5 giây; bỏ tích sau đó phải ghi log.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N15</td><td>Ghi nhận lên một phần số lượng (<code>served_quantity</code>) cho món có số lượng &gt; 1.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N16</td><td>Badge “còn n món” / “có món chờ bưng” trên sơ đồ bàn; cảnh báo món READY quá X phút chưa lên.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N17</td><td>Khi tính tiền mà còn món chưa lên → cảnh báo, cho chọn huỷ món hoặc chờ.</td><td><span class="tag mvp">MVP</span></td></tr>
   </table>
 
-  <h3>6.3 Màn hình bếp (KDS)</h3>
+  <h3>6.3 Màn hình bếp (<abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>)</h3>
+  <p class="muted" style="font-size:13px">📝 <b>KDS</b> – <i>Kitchen Display System</i>: màn hình hiển thị món cho bếp, thay cho phiếu order giấy.</p>
   <table>
     <tr><th>Mã</th><th>Yêu cầu</th><th>Ưu tiên</th></tr>
     <tr><td class="id">FR-B01</td><td>Chỉ hiện món thuộc đơn CONFIRMED; dạng thẻ theo đơn (bàn, giờ, danh sách món, ghi chú nổi bật).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B02</td><td>Chạm để chuyển trạng thái món; chạm “Xong cả đơn” cho nhanh.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B03</td><td>Đồng hồ thời gian chờ trên mỗi thẻ, đổi màu khi quá ngưỡng.</td><td><span class="tag mvp">MVP</span></td></tr>
-    <tr><td class="id">FR-B04</td><td>Bật/tắt “hết món” trực tiếp từ KDS.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-B04</td><td>Bật/tắt “hết món” trực tiếp từ <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B05</td><td>In phiếu bếp qua máy in nhiệt (LAN/Bluetooth).</td><td><span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-B06</td><td>Phân trạm (bếp nóng / pha chế / nướng): món tự định tuyến tới đúng màn hình.</td><td><span class="tag later">Sau</span></td></tr>
   </table>
@@ -529,7 +564,7 @@
   <table>
     <tr><th>Mã</th><th>Yêu cầu</th><th>Ưu tiên</th></tr>
     <tr><td class="id">FR-C01</td><td>CRUD danh mục, món, ảnh (nén tự động), giá, nhóm tuỳ chọn; sắp xếp kéo thả; ẩn/hiện.</td><td><span class="tag mvp">MVP</span></td></tr>
-    <tr><td class="id">FR-C02</td><td>CRUD khu vực &amp; bàn; sinh QR; xuất PDF in hàng loạt (kèm tên bàn, logo).</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-C02</td><td>Tạo từng khu vực: nhập tên khu + số lượng bàn → sinh Bàn 1…n; thêm khu mới bằng cách tạo lại; thêm bàn vào khu có sẵn; CRUD khu vực &amp; bàn dạng cây; sinh QR; xuất PDF in hàng loạt (kèm tên khu, tên bàn, mã bàn, logo). Chi tiết mục 9.1.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C03</td><td>Tạo lại (rotate) mã QR cho 1 bàn – mã cũ vô hiệu ngay.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C04</td><td>Quản lý nhân viên: tạo, khoá, đặt lại mật khẩu/PIN, vai trò STAFF/KITCHEN/OWNER.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C05</td><td>Báo cáo: doanh thu ngày/tuần/tháng, theo phương thức thanh toán, món bán chạy, tỉ lệ đơn bị từ chối, thời gian ra món trung bình.</td><td><span class="tag mvp">MVP</span> (cơ bản)</td></tr>
@@ -545,6 +580,7 @@
     <div class="card"><h4>Hiệu năng</h4><ul>
       <li>Trang menu hiển thị &lt; 2s trên 4G (ảnh WebP, lazy load, cache CDN).</li>
       <li>Đơn mới tới màn nhân viên &lt; 2s.</li>
+      <li>Lệnh điều khiển thiết bị phản hồi &lt; 1s khi mạng ổn định; quá 5s coi là không phản hồi.</li>
       <li>Chịu được ~100 bàn hoạt động đồng thời mỗi quán.</li>
     </ul></div>
     <div class="card"><h4>Khả dụng &amp; tin cậy</h4><ul>
@@ -561,6 +597,7 @@
       <li>HTTPS toàn bộ; JWT cho nhân viên, hết hạn theo ca.</li>
       <li>Phân quyền theo vai trò ở cả API, không chỉ ẩn nút trên UI.</li>
       <li>Rate limit API đặt món theo IP + phiên bàn.</li>
+      <li>MQTT dùng TLS, ACL theo quán; trình duyệt của khách không bao giờ có tài khoản MQTT.</li>
     </ul></div>
   </div>
 </section>
@@ -623,7 +660,7 @@
     <tr><td class="id">FR-N11</td><td>Chế độ không PIN: thông báo đơn mới ghi rõ “ra bàn xác nhận”; nút xác nhận đổi thành <b>“Đã xác nhận tại bàn”</b>; hệ thống lưu người xác nhận và thời gian.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N12</td><td>Chế độ không PIN: nếu một bàn có nhiều đơn PENDING liên tiếp, nhân viên xác nhận gộp một lần khi ra bàn.</td><td><span class="tag mvp">MVP</span></td></tr>
   </table>
-  <div class="note"><b>Phía khách hiển thị khác nhau:</b> chế độ PIN – “Đơn đã gửi, đang chờ nhân viên duyệt”; chế độ không PIN – “Đơn đã gửi, nhân viên sẽ ra bàn xác nhận với bạn trong giây lát”.</div>
+  <div class="note"><b>Phía khách hiển thị khác nhau:</b> chế độ PIN – “Đơn đã gửi, đang chờ nhân viên duyệt”; chế độ không PIN – “Đơn đã gửi, nhân viên sẽ ra bàn xác nhận với bạn trong giây lát”.<br><b>Liên quan thiết bị:</b> khi sau này mở quyền điều khiển thiết bị cho khách, nếu quán bật PIN thì khách cũng phải nhập PIN mới dùng được “Tiện ích bàn” (mục 15.2).</div>
 </section>
 
 <!-- 9 -->
@@ -631,22 +668,78 @@
   <h2><span class="num">9</span>Mô hình dữ liệu (đề xuất)</h2>
   <table>
     <tr><th>Bảng</th><th>Trường chính</th><th>Ghi chú</th></tr>
-    <tr><td><code>stores</code></td><td>id, name, logo_url, settings (jsonb: vat, service_fee, open_mode, <b>require_table_pin</b>, pin_length, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
+    <tr><td><code>stores</code></td><td>id, name, logo_url, settings (jsonb: vat, service_fee, open_mode, <b>require_table_pin</b>, pin_length, <b>allow_guest_device_control</b>, staff_can_control_devices, auto_off_on_close, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
     <tr><td><code>users</code></td><td>id, store_id, name, username, password_hash, pin_hash, role (OWNER/STAFF/KITCHEN), is_active</td><td></td></tr>
-    <tr><td><code>areas</code></td><td>id, store_id, name, sort_order</td><td>Tầng 1, Sân vườn…</td></tr>
-    <tr><td><code>tables</code></td><td>id, store_id, area_id, name, qr_token (unique), capacity, is_active</td><td></td></tr>
-    <tr><td><code>table_sessions</code></td><td>id, table_id, session_key, status (OPEN/BILL_REQUESTED/CLOSED), pin, opened_by, opened_at, closed_at</td><td>Một lượt ngồi.</td></tr>
+    <tr><td><code>areas</code></td><td>id, store_id, name, <b>short_name</b>, sort_order, is_active</td><td>Bãi 1, Sân 1, Tầng 1… Chủ quán tạo khi khởi tạo quán, ít nhất 1 khu (mục 9.1).</td></tr>
+    <tr><td><code>tables</code></td><td>id, store_id, area_id, name, <b>code</b>, qr_token (unique), capacity, sort_order, is_active</td><td><code>UNIQUE(area_id, name)</code>, <code>UNIQUE(store_id, code)</code>.</td></tr>
+    <tr><td><code>table_sessions</code></td><td>id, table_id, <b>bill_id</b> (nullable), session_key, status (OPEN/BILL_REQUESTED/CLOSED), pin, opened_by, opened_at, closed_at</td><td>Một lượt ngồi.</td></tr>
     <tr><td><code>categories</code></td><td>id, store_id, name, sort_order, is_visible</td><td></td></tr>
-    <tr><td><code>menu_items</code></td><td>id, category_id, name, description, price, image_url, is_available, is_visible, sort_order</td><td><code>is_available=false</code> = hết món.</td></tr>
+    <tr><td><code>menu_items</code></td><td>id, category_id, name, description, price, image_url, is_available, is_visible, sort_order, <b>skip_kitchen</b></td><td><code>is_available=false</code> = hết món.</td></tr>
     <tr><td><code>option_groups</code></td><td>id, menu_item_id, name, is_required, min_select, max_select</td><td>Size, Topping…</td></tr>
     <tr><td><code>options</code></td><td>id, group_id, name, extra_price</td><td></td></tr>
     <tr><td><code>orders</code></td><td>id, session_id, code, status, source (GUEST/STAFF), note, idempotency_key, confirmed_by, confirmed_at, <b>confirm_method (APP / AT_TABLE)</b>, reject_reason, version, created_at</td><td>Một lần gọi món.</td></tr>
-    <tr><td><code>order_items</code></td><td>id, order_id, menu_item_id, <b>name_snapshot, unit_price_snapshot</b>, quantity, options_snapshot (jsonb), note, status, void_reason, updated_by</td><td>Lưu snapshot để đổi giá menu không ảnh hưởng đơn cũ.</td></tr>
-    <tr><td><code>bills</code></td><td>id, session_id, subtotal, discount, service_fee, vat, total, payment_method, paid_at, cashier_id</td><td>Gộp theo phiên.</td></tr>
+    <tr><td><code>order_items</code></td><td>id, order_id, menu_item_id, <b>name_snapshot, unit_price_snapshot</b>, quantity, <b>served_quantity</b>, options_snapshot (jsonb), note, status, <b>ready_at, served_at, served_by, served_from_status</b>, void_reason, updated_by</td><td>Lưu snapshot để đổi giá menu không ảnh hưởng đơn cũ.</td></tr>
+    <tr><td><code>bills</code></td><td>id, subtotal, discount, service_fee, vat, total, payment_method, paid_at, cashier_id</td><td>Một hoá đơn gồm 1 hoặc nhiều phiên bàn (gộp hoá đơn khi thanh toán).</td></tr>
     <tr><td><code>service_requests</code></td><td>id, session_id, type (CALL_STAFF/REQUEST_BILL), status, created_at, handled_by</td><td></td></tr>
     <tr><td><code>audit_logs</code></td><td>id, user_id, action, entity, entity_id, payload (jsonb), created_at</td><td>Huỷ món, giảm giá, rotate QR…</td></tr>
+    <tr><td><code>devices</code></td><td>id, store_id, area_id, table_id, hw_id, type, name, endpoints, guest_controllable, guest_limits, online, last_state…</td><td>GĐ 4 – thiết bị gán vào bàn (room). Chi tiết mục 15.7.</td></tr>
+    <tr><td><code>device_logs</code></td><td>id, device_id, table_session_id, actor_type, actor_id, action, payload, result, created_at</td><td>GĐ 4 – nhật ký điều khiển.</td></tr>
+    <tr><td><code>table_device_rules</code></td><td>id, table_id, trigger, device_id, endpoint, payload</td><td>GĐ 4b – tự bật/tắt theo phiên bàn.</td></tr>
   </table>
-  <p class="muted">Quan hệ: store 1–n tables 1–n table_sessions 1–n orders 1–n order_items; table_sessions 1–1 bills.</p>
+  <p class="muted">Quan hệ: store 1–n tables 1–n table_sessions 1–n orders 1–n order_items; bills 1–n table_sessions (gộp hoá đơn nhiều bàn); tables 1–n devices (bàn = room), areas 1–n devices (thiết bị dùng chung của khu); devices 1–n device_logs.</p>
+  <h3 id="khu-vuc">9.1 Khởi tạo khu vực và bàn</h3>
+  <p><b>Nguyên tắc:</b> chủ quán <b>tạo khu vực trước, rồi tạo bàn trong từng khu</b>. Khu có thể là <i>Bãi 1, Sân 1, Tầng 1, Phòng VIP…</i>. Tên bàn đầy đủ luôn có dạng <b>“Khu – Bàn”</b>, ví dụ “Bãi 1 – Bàn 1”, “Sân 1 – Bàn 1”. Mở rộng chỉ cần thêm khu mới, không phải đổi tên hay mã của bàn cũ, và tem QR đã in vẫn đúng.</p>
+
+  <h3>Tạo khu vực (từng khu một)</h3>
+  <div class="grid2" style="align-items:start">
+    <div><p style="text-align:center;font-weight:600;margin:0 0 6px">Form “Thêm khu vực”</p><div class="diagram" style="padding:12px"><svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto"><rect x="2" y="2" width="336" height="396" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="20" y="34" font-size="15" font-weight="700" fill="#1f2328">Thêm khu vực</text><text x="316" y="34" font-size="16" text-anchor="end" fill="#94a3b8">✕</text><text x="20" y="64" font-size="11.5" fill="#475569" font-weight="600">Tên khu vực *</text><rect x="20" y="72" width="300" height="38" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="32" y="96" font-size="13.5" fill="#1f2328">Tầng 1</text><g font-size="11" text-anchor="middle"><rect x="20" y="118" width="42.4" height="22" rx="11" fill="#f1f5f9"/><text x="41.2" y="133" fill="#64748b">Tầng</text><rect x="68.4" y="118" width="35.8" height="22" rx="11" fill="#f1f5f9"/><text x="86.30000000000001" y="133" fill="#64748b">Sân</text><rect x="110.2" y="118" width="35.8" height="22" rx="11" fill="#f1f5f9"/><text x="128.1" y="133" fill="#64748b">Bãi</text><rect x="152.0" y="118" width="75.4" height="22" rx="11" fill="#f1f5f9"/><text x="189.7" y="133" fill="#64748b">Trong nhà</text><rect x="233.4" y="118" width="75.4" height="22" rx="11" fill="#f1f5f9"/><text x="271.1" y="133" fill="#64748b">Phòng VIP</text></g><text x="20" y="166" font-size="11.5" fill="#475569" font-weight="600">Mã viết tắt</text><rect x="20" y="174" width="130" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><text x="32" y="198" font-size="13.5" fill="#1f2328">T1</text><text x="160" y="198" font-size="10.5" fill="#94a3b8">tự gợi ý, sửa được</text><text x="20" y="238" font-size="11.5" fill="#475569" font-weight="600">Số lượng bàn cần tạo *</text><rect x="20" y="246" width="38" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="39" y="271" text-anchor="middle" font-size="17" fill="#475569">−</text><rect x="64" y="246" width="70" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="99" y="271" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">8</text><rect x="140" y="246" width="38" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="159" y="271" text-anchor="middle" font-size="17" fill="#475569">+</text><rect x="20" y="298" width="300" height="46" rx="10" fill="#f0fdf4" stroke="#bbf7d0"/><text x="32" y="316" font-size="11" fill="#166534">Sẽ tạo: <tspan font-weight="700">Bàn 1 → Bàn 8</tspan></text><text x="32" y="333" font-size="11" fill="#166534">Mã: T1-01 … T1-08 · 8 mã QR</text><rect x="20" y="354" width="300" height="34" rx="8" fill="#c2410c"/><text x="170" y="376" text-anchor="middle" font-size="12.5" fill="#fff" font-weight="600">Tạo khu vực</text></svg></div></div>
+    <div><p style="text-align:center;font-weight:600;margin:0 0 6px">Màn “Khu vực &amp; bàn” sau khi tạo</p><div class="diagram" style="padding:12px"><svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto"><rect x="2" y="2" width="336" height="396" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="20" y="34" font-size="15" font-weight="700" fill="#1f2328">Khu vực &amp; bàn</text><rect x="214" y="16" width="106" height="28" rx="8" fill="#1f2328"/><text x="267" y="35" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="600">+ Thêm khu vực</text><rect x="20" y="60" width="300" height="150" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><text x="34" y="88" font-size="13" font-weight="700" fill="#1f2328">▾ Tầng 1</text><text x="104" y="88" font-size="10.5" fill="#64748b">T1 · 8 bàn</text><text x="306" y="88" font-size="11" text-anchor="end" fill="#2563eb" font-weight="600">+ Thêm bàn</text><rect x="34" y="102" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="65" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 1</text><text x="65" y="131" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-01</text><rect x="104" y="102" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="135" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 2</text><text x="135" y="131" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-02</text><rect x="174" y="102" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="205" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 3</text><text x="205" y="131" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-03</text><rect x="244" y="102" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="275" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 4</text><text x="275" y="131" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-04</text><rect x="34" y="146" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="65" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 5</text><text x="65" y="175" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-05</text><rect x="104" y="146" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="135" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 6</text><text x="135" y="175" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-06</text><rect x="174" y="146" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="205" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 7</text><text x="205" y="175" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-07</text><rect x="244" y="146" width="62" height="36" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="275" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Bàn 8</text><text x="275" y="175" text-anchor="middle" font-size="9.5" fill="#94a3b8">T1-08</text><rect x="20" y="220" width="300" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><text x="34" y="248" font-size="13" font-weight="700" fill="#1f2328">▸ Tầng 2</text><text x="104" y="248" font-size="10.5" fill="#64748b">T2 · 6 bàn</text><text x="306" y="248" font-size="11" text-anchor="end" fill="#2563eb" font-weight="600">+ Thêm bàn</text><rect x="20" y="276" width="300" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/><text x="34" y="304" font-size="13" font-weight="700" fill="#1f2328">▸ Sân 1</text><text x="96" y="304" font-size="10.5" fill="#64748b">SAN1 · 5 bàn</text><text x="306" y="304" font-size="11" text-anchor="end" fill="#2563eb" font-weight="600">+ Thêm bàn</text><text x="170" y="352" text-anchor="middle" font-size="10.5" fill="#94a3b8">Mỗi lần thêm khu vực là một lần nhập tên + số bàn</text></svg></div></div>
+  </div>
+  <ol>
+    <li><b>Tạo từng khu một:</b> chủ quán bấm <b>“+ Thêm khu vực”</b>, nhập <b>tên khu vực</b> (ví dụ “Tầng 1”; có gợi ý nhanh Tầng / Sân / Bãi / Trong nhà / Phòng VIP) và <b>số lượng bàn cần tạo</b> (ví dụ 8).</li>
+    <li>Hệ thống sinh ngay <b>Bàn 1 → Bàn 8</b>, mã bàn <code>{mã khu}-{số 2 chữ số}</code> (<code>T1-01</code> … <code>T1-08</code>) và <code>qr_token</code> cho từng bàn, sau đó mở màn in QR của khu vừa tạo. Mã viết tắt khu được gợi ý tự động từ tên (Tầng 1 → <code>T1</code>, Sân 1 → <code>SAN1</code>, Bãi 1 → <code>BAI1</code>) và sửa được.</li>
+    <li><b>Muốn thêm khu</b> (Tầng 2, Sân 1…) thì bấm lại “+ Thêm khu vực” và làm như trên. Lần đầu dùng hệ thống, nếu quán chưa có khu nào thì form này tự mở; bắt buộc có ít nhất 1 khu.</li>
+    <li><b>Thêm bàn vào khu có sẵn:</b> bấm “+ Thêm bàn” trong khu, nhập số lượng; số bàn tiếp nối (Bàn 9, <code>T1-09</code>…).</li>
+    <li>Ngoài ra trong màn “Khu vực &amp; bàn”: đổi tên khu / bàn, sắp xếp kéo thả, chuyển bàn sang khu khác, ngừng sử dụng bàn.</li>
+  </ol>
+
+  <h3>Dữ liệu &amp; ràng buộc</h3>
+  <table>
+    <tr><th>Trường / ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>areas.name</code>, <code>areas.short_name</code></td><td>Tên khu (“Bãi 1”) và mã viết tắt (<code>BAI1</code>). <code>UNIQUE(store_id, name)</code>, <code>UNIQUE(store_id, short_name)</code>.</td></tr>
+    <tr><td><code>UNIQUE(area_id, name)</code></td><td>Tên bàn chỉ cần không trùng <b>trong cùng khu</b>, nên Bãi 1 và Sân 1 đều có “Bàn 1” được.</td></tr>
+    <tr><td><code>tables.code</code> + <code>UNIQUE(store_id, code)</code></td><td>Mã ngắn không trùng trong cả quán: <code>BAI1-01</code>, <code>SAN1-01</code>. Dùng trên màn hình bếp, tem QR, ô tìm kiếm.</td></tr>
+    <tr><td>Tên hiển thị đầy đủ</td><td>Ghép khi hiển thị: “{tên khu} · {tên bàn}”. Không lưu cứng, nên đổi tên khu thì mọi chỗ tự cập nhật.</td></tr>
+    <tr><td><code>qr_token</code></td><td>Không đổi khi đổi tên bàn, đổi tên khu, chuyển bàn sang khu khác, nên <b>không phải in lại QR</b> (trừ khi muốn tem in tên mới).</td></tr>
+    <tr><td><code>stores.settings.hide_area_if_single</code></td><td>Tuỳ chọn <b>“Ẩn tên khu khi quán chỉ có 1 khu”</b>, mặc định <b>tắt</b>. Bật thì quán một mặt bằng chỉ hiển thị “Bàn 1”.</td></tr>
+  </table>
+
+  <h3>Hiển thị theo khu vực</h3>
+  <div class="grid2" style="align-items:start">
+    <div class="diagram" style="padding:12px"><svg viewBox="0 0 340 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto"><rect x="2" y="2" width="336" height="326" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="20" y="32" font-size="15" font-weight="700" fill="#1f2328">Sơ đồ bàn</text><g font-size="11" text-anchor="middle"><rect x="20" y="44" width="48" height="24" rx="12" fill="#f1f5f9"/><text x="44.0" y="60" fill="#475569">Tất cả</text><rect x="74" y="44" width="70" height="24" rx="12" fill="#f1f5f9"/><text x="109.0" y="60" fill="#475569">Bãi 1 (1)</text><rect x="150" y="44" width="52" height="24" rx="12" fill="#1f2328"/><text x="176.0" y="60" fill="#fff" font-weight="600">Sân 1</text><rect x="208" y="44" width="78" height="24" rx="12" fill="#f1f5f9"/><text x="247.0" y="60" fill="#475569">Tầng 1 (2)</text></g><text x="20" y="90" font-size="11" fill="#94a3b8" font-weight="600">SÂN 1 · 5 BÀN</text><rect x="20" y="98" width="92" height="60" rx="10" fill="#e6f6f0" stroke="#10b981" stroke-width="1.3"/><text x="66" y="124" text-anchor="middle" font-weight="700" font-size="13" fill="#1f2328">Bàn 1</text><text x="66" y="142" text-anchor="middle" font-size="10.5" fill="#047857">Có khách</text><rect x="124" y="98" width="92" height="60" rx="10" fill="#fff" stroke="#e2e8f0" stroke-width="1.3"/><text x="170" y="124" text-anchor="middle" font-weight="700" font-size="13" fill="#1f2328">Bàn 2</text><text x="170" y="142" text-anchor="middle" font-size="10.5" fill="#64748b">Trống</text><rect x="228" y="98" width="92" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/><text x="274" y="124" text-anchor="middle" font-weight="700" font-size="13" fill="#1f2328">Bàn 3</text><text x="274" y="142" text-anchor="middle" font-size="10.5" fill="#6d28d9">Tính tiền</text><rect x="20" y="168" width="92" height="60" rx="10" fill="#e6f6f0" stroke="#10b981" stroke-width="1.3"/><text x="66" y="194" text-anchor="middle" font-weight="700" font-size="13" fill="#1f2328">Bàn 4</text><text x="66" y="212" text-anchor="middle" font-size="10.5" fill="#047857">Có khách</text><rect x="124" y="168" width="92" height="60" rx="10" fill="#fff" stroke="#e2e8f0" stroke-width="1.3"/><text x="170" y="194" text-anchor="middle" font-weight="700" font-size="13" fill="#1f2328">Bàn 5</text><text x="170" y="212" text-anchor="middle" font-size="10.5" fill="#64748b">Trống</text><rect x="20" y="244" width="300" height="34" rx="10" fill="#fef9c3" stroke="#ca8a04"/><text x="32" y="266" font-size="11.5" fill="#713f12">🔔 <tspan font-weight="700">Tầng 1 · Bàn 4</tspan> có đơn mới</text><rect x="20" y="284" width="300" height="34" rx="10" fill="#fef9c3" stroke="#ca8a04"/><text x="32" y="306" font-size="11.5" fill="#713f12">🔔 <tspan font-weight="700">Bãi 1 · Bàn 1</tspan> gọi nhân viên</text></svg></div>
+    <div>
+      <table>
+        <tr><th>Chỗ hiển thị</th><th>Cách hiển thị</th></tr>
+        <tr><td>Sơ đồ bàn</td><td>Tab <i>Tất cả / Bãi 1 / Sân 1 / Tầng 1</i>, mỗi tab có badge số đơn chờ; tab “Tất cả” nhóm bàn theo khu</td></tr>
+        <tr><td>Thông báo, đơn chờ, hoá đơn</td><td>“Sân 1 · Bàn 1 …”: <b>không bao giờ</b> chỉ ghi “Bàn 1” (trừ khi bật ẩn tên khu và quán chỉ có 1 khu)</td></tr>
+        <tr><td>Màn hình bếp</td><td>Mã <code>SAN1-01</code> in to, mỗi khu một màu</td></tr>
+        <tr><td>Chọn bàn (chuyển bàn / tạo đơn hộ)</td><td>Nhóm theo khu, tìm theo mã hoặc tên</td></tr>
+        <tr><td>Tem QR</td><td>“Sân 1 – Bàn 1” + mã <code>SAN1-01</code>, tên khu in to để <b>tránh dán nhầm khu</b></td></tr>
+        <tr><td>Header web khách</td><td>“Quán X · Sân 1 · Bàn 1”</td></tr>
+        <tr><td>Báo cáo</td><td>Lọc / so sánh doanh thu theo khu</td></tr>
+        <tr><td>Thiết bị dùng chung</td><td>Gán vào khu: “Thiết bị chung – Tầng 1”</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>Mở rộng / thu hẹp sau này</h3>
+  <ul>
+    <li><b>Thêm khu mới</b> (ví dụ mở thêm “Tầng 2”): “+ Thêm khu vực” → nhập tên + số bàn → in QR cho khu mới. Khu và bàn cũ không bị ảnh hưởng.</li>
+    <li><b>Thêm bàn vào khu có sẵn:</b> số bàn tiếp nối (Bàn 9, <code>BAI1-09</code>).</li>
+    <li><b>Đổi tên khu</b> (Bãi 1 → Bãi xe): mọi màn hình tự cập nhật; mã viết tắt giữ nguyên trừ khi chủ quán đổi.</li>
+    <li><b>Xoá khu / bàn:</b> chỉ khi không có phiên đang mở; có đơn trong quá khứ thì chuyển sang “ngừng sử dụng” (<code>is_active = false</code>) để giữ lịch sử báo cáo.</li>
+    <li><b>Phân nhân viên theo khu</b> (tuỳ chọn, <span class="tag later">Sau</span>): nhân viên phụ trách Sân 1 chỉ nhận thông báo Sân 1 nhưng vẫn xem được toàn quán.</li>
+  </ul>
 </section>
 
 <!-- 10 -->
@@ -663,22 +756,42 @@ POST /api/public/service-requests          → { sessionKey, type: CALL_STAFF | 
   <h3>API cho nhân viên / chủ quán (JWT + role)</h3>
 <pre>POST  /api/auth/login | /api/auth/pin
 GET   /api/staff/tables                     → sơ đồ bàn + trạng thái
-POST  /api/staff/tables/{id}/open | close | transfer | merge
+POST  /api/staff/tables/{id}/open | close | transfer
 GET   /api/staff/orders?status=PENDING
 POST  /api/staff/orders/{id}/confirm       → { version, items? (đã chỉnh sửa) }
 POST  /api/staff/orders/{id}/reject        → { version, reason }
 PATCH /api/kitchen/order-items/{id}        → { status: COOKING | READY }
 PATCH /api/staff/order-items/{id}          → { status: SERVED | VOID, reason? }
-POST  /api/staff/sessions/{id}/bill        → tính &amp; chốt hoá đơn
+POST  /api/staff/order-items/serve         → { items: [{ id, quantity? }] }   (tích nhiều món, lên một phần)
+POST  /api/staff/order-items/unserve       → { itemIds: [], reason? }        (hoàn tác / bỏ tích)
+POST  /api/staff/bills/preview             → { sessionIds: [s1, s2] }   (tạm tính, 1 hoặc nhiều bàn)
+POST  /api/staff/bills                     → { sessionIds, discount?, paymentMethod }   (chốt, đóng mọi phiên)
 CRUD  /api/admin/categories | menu-items | tables | users
-GET   /api/admin/reports/revenue?from=&amp;to=</pre>
+GET   /api/admin/reports/revenue?from=&amp;to=
+
+# Thiết bị tại bàn (GĐ 4)
+GET   /api/staff/tables/{id}/devices        → thiết bị + trạng thái của bàn
+POST  /api/staff/devices/{id}/control       → { endpoint?, power?, mode?, temp?, fan?, value? }
+POST  /api/staff/tables/{id}/devices/off-all
+GET   /api/admin/devices?areaId=&amp;tableId=
+POST  /api/admin/devices                    → thêm thiết bị (hw_id, type, name, tableId)
+PATCH /api/admin/devices/{id}               → sửa tên, kênh, bàn, guest_controllable, guest_limits
+POST  /api/admin/devices/{id}/unassign      → gỡ khỏi bàn
+DELETE /api/admin/devices/{id}              → xoá (gửi action "remove" qua MQTT)
+GET   /api/admin/devices/{id}/logs</pre>
+  <h3>API cho khách – thiết bị (GĐ 4b, hiện đang tắt)</h3>
+<pre>GET  /api/public/sessions/{sessionKey}/devices   → chỉ thiết bị guest_controllable của bàn
+POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm tra quyền, giới hạn, PIN, rate limit)
+# Trả 403 GUEST_DEVICE_CONTROL_DISABLED khi chủ quán chưa bật</pre>
   <h3>Kênh realtime (WebSocket / Socket.IO)</h3>
   <table>
     <tr><th>Room</th><th>Sự kiện</th><th>Người nhận</th></tr>
     <tr><td><code>store:{id}:staff</code></td><td><code>order.created</code>, <code>order.cancelled</code>, <code>service.requested</code>, <code>item.ready</code></td><td>Nhân viên</td></tr>
-    <tr><td><code>store:{id}:kitchen</code></td><td><code>order.confirmed</code>, <code>item.voided</code></td><td>Bếp</td></tr>
-    <tr><td><code>session:{key}</code></td><td><code>order.confirmed</code>, <code>order.rejected</code>, <code>item.status_changed</code>, <code>session.closed</code></td><td>Khách tại bàn</td></tr>
+    <tr><td><code>store:{id}:kitchen</code></td><td><code>order.confirmed</code>, <code>item.voided</code>, <code>item.served</code> (ẩn thẻ món nhân viên đã mang ra)</td><td>Bếp</td></tr>
+    <tr><td><code>session:{key}</code></td><td><code>order.confirmed</code>, <code>order.rejected</code>, <code>item.status_changed</code>, <code>item.served</code>, <code>session.closed</code></td><td>Khách tại bàn</td></tr>
     <tr><td><code>store:{id}:menu</code></td><td><code>menu.item_availability</code></td><td>Tất cả (cập nhật hết món)</td></tr>
+    <tr><td><code>table:{id}</code></td><td><code>device.state</code>, <code>device.online</code>, <code>device.command_failed</code></td><td>Nhân viên / chủ quán đang mở bàn đó (khách khi được mở quyền)</td></tr>
+    <tr><td><code>store:{id}:staff</code></td><td><code>device.offline_alert</code>, <code>table.devices_left_on</code></td><td>Nhân viên, chủ quán</td></tr>
   </table>
 </section>
 
@@ -688,15 +801,15 @@ GET   /api/admin/reports/revenue?from=&amp;to=</pre>
   <div class="grid2">
     <div class="card"><h4 style="color:var(--c-user)">Web khách</h4><ol>
       <li>Trang chào / lỗi QR</li><li>Menu (danh mục + danh sách món)</li><li>Chi tiết món (bottom sheet)</li>
-      <li>Giỏ hàng &amp; xác nhận đặt</li><li>Món đã gọi (theo dõi trạng thái)</li><li>Hộp thoại gọi NV / thanh toán</li></ol></div>
+      <li>Giỏ hàng &amp; xác nhận đặt</li><li>Món đã gọi (theo dõi trạng thái)</li><li>Hộp thoại gọi NV / thanh toán</li><li style="color:#64748b"><i>Tiện ích bàn (GĐ 4b, hiện tắt)</i></li></ol></div>
     <div class="card"><h4 style="color:var(--c-staff)">Ứng dụng nhân viên</h4><ol>
-      <li>Đăng nhập / PIN</li><li>Sơ đồ bàn</li><li>Chi tiết bàn (đơn trong phiên)</li>
-      <li>Hàng đợi đơn chờ duyệt</li><li>Sửa / từ chối đơn</li><li>Tạo đơn hộ</li><li>Tính tiền &amp; in bill</li></ol></div>
+      <li>Đăng nhập / PIN</li><li>Sơ đồ bàn (tab theo khu vực)</li><li>Chi tiết bàn (đơn trong phiên)</li>
+      <li>Hàng đợi đơn chờ duyệt</li><li>Sửa / từ chối đơn</li><li>Tạo đơn hộ</li><li>Tính tiền &amp; in bill</li><li>Tab “Thiết bị” trong chi tiết bàn (GĐ 4)</li></ol></div>
     <div class="card"><h4 style="color:var(--c-kitchen)">Màn hình bếp</h4><ol>
       <li>Bảng thẻ đơn (cột: Chờ / Đang nấu / Xong)</li><li>Danh sách món hết / còn</li></ol></div>
     <div class="card"><h4 style="color:var(--c-owner)">Quản trị</h4><ol>
-      <li>Dashboard tổng quan</li><li>Menu &amp; tuỳ chọn</li><li>Khu vực, bàn, in QR</li>
-      <li>Nhân viên</li><li>Báo cáo</li><li>Nhật ký thao tác</li><li>Cài đặt quán</li></ol></div>
+      <li>Dashboard tổng quan</li><li>Menu &amp; tuỳ chọn</li><li>Form thêm khu vực (tên + số bàn)</li><li>Quản lý khu vực &amp; bàn (dạng cây), in QR kèm tên khu</li>
+      <li>Nhân viên</li><li>Báo cáo</li><li>Nhật ký thao tác</li><li>Cài đặt quán</li><li>Quản lý thiết bị: danh sách, thêm, sửa, gán bàn, xoá, nhật ký (GĐ 4)</li></ol></div>
   </div>
 </section>
 
@@ -709,12 +822,14 @@ GET   /api/admin/reports/revenue?from=&amp;to=</pre>
     <tr><td>Giá thay đổi khi khách đã thêm vào giỏ</td><td>Server tính lại giá, hiển thị thông báo “giá đã cập nhật” trước khi xác nhận.</td></tr>
     <tr><td>Khách bấm “Đặt món” 2 lần / mạng chập chờn</td><td><code>idempotency_key</code> sinh ở client; server trả lại đơn cũ nếu trùng key.</td></tr>
     <tr><td>Nhiều người cùng bàn đặt cùng lúc</td><td>Mỗi người tạo đơn riêng trong cùng phiên; nhân viên thấy gộp theo bàn.</td></tr>
+    <tr><td>Khách đông, kê thêm bàn bên cạnh (Bàn 2 kê sang Bàn 1)</td><td><b>Không gộp bàn trong hệ thống.</b> Khách quét QR bàn nào thì món tính vào bàn đó: gọi ở Bàn 1 tính Bàn 1, gọi ở Bàn 2 tính riêng Bàn 2. Khi thanh toán, nhân viên <b>gộp hoá đơn</b> Bàn 1 + Bàn 2 cho khách (FR-N18). Nếu khách muốn trả riêng thì không gộp.</td></tr>
     <tr><td>Hai nhân viên cùng bấm xác nhận</td><td>Khoá lạc quan theo <code>version</code>: người sau nhận thông báo “đơn đã được xử lý bởi …”.</td></tr>
     <tr><td>Khách quét QR sau khi bàn đã đóng</td><td>Tự mở phiên mới (chế độ A) hoặc báo “Vui lòng gọi nhân viên mở bàn” (chế độ B).</td></tr>
     <tr><td>Khách đổi chỗ sang bàn khác</td><td>Nhân viên dùng chức năng chuyển bàn; session_key cũ được trỏ sang bàn mới.</td></tr>
     <tr><td>Mất kết nối ở tablet bếp</td><td>Hiện banner đỏ “Mất kết nối”, tự reconnect, đồng bộ lại toàn bộ hàng đợi.</td></tr>
     <tr><td>Đơn chờ duyệt quá lâu</td><td>Cảnh báo màu + âm lặp lại cho nhân viên; khách thấy “Đang chờ nhân viên xác nhận”.</td></tr>
     <tr><td>Huỷ món đã nấu</td><td>Chỉ nhân viên làm được, bắt buộc lý do, ghi audit log; báo cáo món huỷ.</td></tr>
+    <tr><td>Thiết bị offline, không phản hồi, khách để quên điều hoà…</td><td>Xem bảng ngoại lệ riêng cho thiết bị ở mục 15.8.</td></tr>
   </table>
 </section>
 
@@ -722,27 +837,33 @@ GET   /api/admin/reports/revenue?from=&amp;to=</pre>
 <section id="kien-truc">
   <h2><span class="num">13</span>Kiến trúc đề xuất</h2>
   <div class="diagram">
-  <svg viewBox="0 0 980 260" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12.5">
+  <svg viewBox="0 0 980 350" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12.5">
     <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
     <g text-anchor="middle">
       <rect x="20" y="20" width="200" height="50" rx="10" fill="#eaf1ff" stroke="#2563eb"/><text x="120" y="42" font-weight="600">Web khách</text><text x="120" y="59" font-size="11" fill="#5d646d">Mobile web / PWA</text>
       <rect x="20" y="105" width="200" height="50" rx="10" fill="#e6f6f0" stroke="#059669"/><text x="120" y="127" font-weight="600">App nhân viên</text><text x="120" y="144" font-size="11" fill="#5d646d">Web tablet hoặc React Native</text>
       <rect x="20" y="190" width="200" height="50" rx="10" fill="#fff1e8" stroke="#c2410c"/><text x="120" y="212" font-weight="600">KDS bếp + Admin</text><text x="120" y="229" font-size="11" fill="#5d646d">Web</text>
-      <rect x="370" y="80" width="240" height="100" rx="12" fill="#eef1f5" stroke="#475569"/><text x="490" y="115" font-weight="700">Backend API</text><text x="490" y="135" font-size="11.5">Node.js (REST + Socket.IO)</text><text x="490" y="153" font-size="11" fill="#5d646d">Auth · Order · Menu · Report</text>
+      <rect x="370" y="80" width="240" height="100" rx="12" fill="#eef1f5" stroke="#475569"/><text x="490" y="112" font-weight="700">Backend API</text><text x="490" y="132" font-size="11.5">Node.js (REST + Socket.IO)</text><text x="490" y="150" font-size="11" fill="#5d646d">Auth · Order · Menu · Report</text><text x="490" y="166" font-size="11" fill="#0e7490">Device service (MQTT client)</text>
       <rect x="740" y="30" width="200" height="50" rx="10" fill="#fff" stroke="#94a3b8"/><text x="840" y="60" font-weight="600">PostgreSQL</text>
       <rect x="740" y="105" width="200" height="50" rx="10" fill="#fff" stroke="#94a3b8"/><text x="840" y="127" font-weight="600">Redis</text><text x="840" y="144" font-size="11" fill="#5d646d">pub/sub Socket.IO, cache menu</text>
       <rect x="740" y="180" width="200" height="50" rx="10" fill="#fff" stroke="#94a3b8"/><text x="840" y="202" font-weight="600">Object storage + CDN</text><text x="840" y="219" font-size="11" fill="#5d646d">Ảnh món (S3 / R2)</text>
+      <rect x="390" y="230" width="200" height="50" rx="10" fill="#fff7ed" stroke="#ea580c"/><text x="490" y="252" font-weight="600">MQTT Broker (TLS)</text><text x="490" y="269" font-size="11" fill="#5d646d">Hunonic hoặc riêng – mục 15.9</text>
+      <rect x="680" y="270" width="270" height="56" rx="10" fill="#ecfeff" stroke="#0891b2"/><text x="815" y="293" font-weight="600" fill="#0e7490">Thiết bị tại bàn (GĐ 4)</text><text x="815" y="311" font-size="11" fill="#5d646d">Công tắc · Quạt · Điều hoà qua IR hub</text>
     </g>
     <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#ar3)" marker-start="url(#ar3)">
       <path d="M222 45L368 110"/><path d="M222 130H368"/><path d="M222 215L368 152"/>
       <path d="M612 110L738 58"/><path d="M612 130H738"/><path d="M612 152L738 202"/>
+      <path d="M490 182V228" stroke="#ea580c"/><path d="M592 262L678 292" stroke="#0891b2"/>
     </g>
+    <path d="M222 140C300 200 330 250 388 255" stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="4 4" marker-end="url(#ar3)"/>
+    <text x="40" y="300" font-size="11" fill="#64748b">- - → MQTT trực tiếp (tuỳ chọn, chỉ khi app nhân viên làm bằng React Native)</text>
   </svg>
   </div>
   <ul>
     <li><b>Web khách:</b> SPA nhẹ (Vue 3 / Nuxt hoặc Next.js), mobile-first, có thể cài như PWA. Không bắt khách tải app.</li>
     <li><b>Nhân viên &amp; bếp:</b> làm web responsive trước cho nhanh; nếu cần push notification khi màn hình tắt, chuyển app nhân viên sang React Native.</li>
     <li><b>Backend:</b> Node.js + PostgreSQL; Socket.IO với Redis adapter để chạy nhiều instance.</li>
+    <li><b>Device service (GĐ 4):</b> module trong Backend giữ kết nối MQTT, chuyển lệnh từ app xuống thiết bị, nhận trạng thái và phát lại qua Socket.IO theo room <code>table:{id}</code>. Chỉ một nơi giữ kết nối, nên phân quyền và log tập trung. Chi tiết mục 15.4.</li>
     <li><b>Triển khai:</b> Docker; domain riêng cho web khách (QR in ra không đổi khi đổi hạ tầng).</li>
   </ul>
 </section>
@@ -752,29 +873,252 @@ GET   /api/admin/reports/revenue?from=&amp;to=</pre>
   <h2><span class="num">14</span>Lộ trình triển khai</h2>
   <table>
     <tr><th>Giai đoạn</th><th>Nội dung</th><th>Kết quả</th></tr>
-    <tr><td><b>GĐ 1 – MVP</b></td><td>Quản trị menu/bàn/QR, web khách đặt món, nhân viên duyệt, KDS, theo dõi trạng thái, tính tiền tại quầy, báo cáo cơ bản.</td><td>Chạy thử ở 1 quán thật.</td></tr>
-    <tr><td><b>GĐ 2 – Vận hành</b></td><td>In phiếu bếp / bill máy in nhiệt, chuyển/gộp bàn, phân trạm bếp, chế độ mở bàn + PIN, giỏ chung cả bàn.</td><td>Dùng được giờ cao điểm.</td></tr>
+    <tr><td><b>GĐ 1 – MVP</b></td><td>Quản trị menu/bàn/QR, web khách đặt món, nhân viên duyệt, <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>, theo dõi trạng thái, tính tiền tại quầy, báo cáo cơ bản.</td><td>Chạy thử ở 1 quán thật.</td></tr>
+    <tr><td><b>GĐ 2 – Vận hành</b></td><td>In phiếu bếp / bill máy in nhiệt, chuyển bàn, phân trạm bếp, chế độ mở bàn + PIN, giỏ chung cả bàn.</td><td>Dùng được giờ cao điểm.</td></tr>
     <tr><td><b>GĐ 3 – Mở rộng</b></td><td>Thanh toán online (VietQR động, ví), đa ngôn ngữ, khuyến mãi, nhiều chi nhánh, báo cáo nâng cao.</td><td>Sản phẩm thương mại.</td></tr>
+    <tr><td><b>GĐ 4a – Thiết bị (nội bộ)</b></td><td>Mỗi bàn là một room; chủ quán thêm/sửa/gán/xoá thiết bị qua MQTT; nhân viên điều khiển, xem trạng thái realtime, nhật ký.</td><td>Quán điều khiển thiết bị theo bàn.</td></tr>
+    <tr><td><b>GĐ 4b – Thiết bị (mở cho khách)</b></td><td>Tự động bật/tắt theo phiên bàn; bật quyền khách có giới hạn, màn “Tiện ích bàn”.</td><td>Chỉ triển khai khi khách hàng đồng ý.</td></tr>
   </table>
 </section>
 
 <!-- 15 -->
+<section id="thiet-bi">
+  <h2><span class="num">15</span>Điều khiển thiết bị tại bàn (IoT qua MQTT)</h2>
+  <div class="note"><b>Trạng thái yêu cầu:</b> chuẩn bị sẵn kiến trúc. Giai đoạn đầu <b>chỉ Chủ quán và Nhân viên</b> được cấu hình và điều khiển thiết bị. Quyền điều khiển của <b>Khách bị tắt</b> theo yêu cầu khách hàng, nhưng thiết kế sẵn để <b>bật lên trong tương lai</b> mà không phải sửa kiến trúc.</div>
+
+  <h3>15.1 Ý tưởng chính: mỗi bàn là một “room”</h3>
+  <p>Áp dụng mô hình nhà – phòng – thiết bị giống app Hunonic:</p>
+  <table>
+    <tr><th>App Hunonic</th><th>Hệ thống gọi món</th><th>Ghi chú</th></tr>
+    <tr><td>Nhà (Home)</td><td>Quán (<code>stores</code>)</td><td>Một quán = một nhà.</td></tr>
+    <tr><td>Tầng / khu</td><td>Khu vực (<code>areas</code>)</td><td>Tầng 1, sân vườn…</td></tr>
+    <tr><td>Phòng (Room)</td><td><b>Bàn (<code>tables</code>)</b></td><td>Mỗi bàn chứa các thiết bị phục vụ bàn đó.</td></tr>
+    <tr><td>Thiết bị / kênh</td><td>Thiết bị (<code>devices</code>) + kênh (<code>endpoints</code>)</td><td>Công tắc 3 kênh = 1 thiết bị, 3 kênh; mỗi kênh có thể gán tên riêng.</td></tr>
+    <tr><td>—</td><td>Thiết bị dùng chung của khu</td><td>Điều hoà tổng, đèn khu vực gán vào <code>area</code> thay vì bàn.</td></tr>
+  </table>
+  <p>Loại thiết bị hỗ trợ ban đầu:</p>
+  <ul>
+    <li><b>Công tắc</b> 1–4 kênh: bật/tắt từng kênh (đèn, quạt trần, ổ cắm).</li>
+    <li><b>Quạt thông minh:</b> bật/tắt, tốc độ, hẹn giờ.</li>
+    <li><b>Điều hoà</b> qua IR hub: bật/tắt, chế độ, nhiệt độ, tốc độ gió. Nhiệt độ mã hoá ×10 giống chuẩn hiện tại, ví dụ 26,5°C → 265.</li>
+    <li>Mở rộng sau: rèm, cảm biến nhiệt độ/độ ẩm, đèn dimmer.</li>
+  </ul>
+
+  <h3>15.2 Phân quyền</h3>
+  <table>
+    <tr><th>Hành động</th><th>Chủ quán</th><th>Nhân viên</th><th>Khách (hiện tại)</th><th>Khách (tương lai)</th></tr>
+    <tr><td>Thêm thiết bị, gán vào bàn</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Sửa thông tin (tên, bàn, icon, kênh)</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Gỡ khỏi bàn / xoá thiết bị</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Xem trạng thái thiết bị</td><td>✅</td><td>✅</td><td>—</td><td>✅ thiết bị bàn mình</td></tr>
+    <tr><td>Điều khiển</td><td>✅</td><td>✅ (chủ quán có thể tắt)</td><td><b>❌ tắt</b></td><td>✅ có giới hạn</td></tr>
+    <tr><td>Cấu hình tự động theo phiên bàn</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+  </table>
+  <p><b>Điều kiện khi mở quyền cho khách (tương lai):</b></p>
+  <ol>
+    <li>Chủ quán bật cài đặt chung <code>allow_guest_device_control</code> (mặc định <b>tắt</b>).</li>
+    <li>Từng thiết bị phải được đánh dấu <code>guest_controllable = true</code>.</li>
+    <li>Khách chỉ điều khiển được thiết bị <b>thuộc bàn mình</b>, khi phiên bàn đang <code>OPEN</code>, và đã nhập PIN nếu quán bật PIN (mục 8.1).</li>
+    <li>Giới hạn thao tác theo từng thiết bị (<code>guest_limits</code>). Ví dụ: điều hoà chỉ chỉnh 24–28°C, không đổi chế độ; quạt chỉ bật/tắt và đổi tốc độ.</li>
+    <li>Giới hạn tần suất: tối đa 1 lệnh / 2 giây / thiết bị cho mỗi khách.</li>
+    <li>Đóng bàn → khách mất quyền ngay; tuỳ cấu hình thì tự tắt thiết bị của bàn.</li>
+  </ol>
+
+  <h3>15.3 Giao diện điều khiển (tham khảo app Hunonic)</h3>
+  <div class="grid2" style="align-items:start">
+    <div class="diagram" style="padding:16px">
+    <svg viewBox="0 0 360 560" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="min-width:0;max-width:340px;margin:0 auto">
+      <rect x="4" y="4" width="352" height="552" rx="28" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="28" y="48" font-size="18" font-weight="700" fill="#1f2328">Bàn 05</text>
+      <text x="28" y="68" font-size="12" fill="#5d646d">Tầng 1 · Đang có khách · 4 thiết bị</text>
+      <rect x="252" y="32" width="84" height="28" rx="14" fill="#fee2e2"/><text x="294" y="51" font-size="11.5" text-anchor="middle" fill="#b91c1c" font-weight="600">Tắt tất cả</text>
+      <!-- tile 1 switch on -->
+      <rect x="24" y="92" width="150" height="120" rx="16" fill="#ecfdf5" stroke="#10b981"/>
+      <circle cx="52" cy="122" r="16" fill="#10b981"/><text x="52" y="127" font-size="14" text-anchor="middle" fill="#fff">💡</text>
+      <text x="40" y="168" font-size="13.5" font-weight="600" fill="#1f2328">Đèn trần</text>
+      <text x="40" y="188" font-size="11.5" fill="#059669">Đang bật</text>
+      <rect x="126" y="110" width="36" height="20" rx="10" fill="#10b981"/><circle cx="152" cy="120" r="8" fill="#fff"/>
+      <!-- tile 2 switch off -->
+      <rect x="186" y="92" width="150" height="120" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+      <circle cx="214" cy="122" r="16" fill="#cbd5e1"/><text x="214" y="127" font-size="14" text-anchor="middle">🔌</text>
+      <text x="202" y="168" font-size="13.5" font-weight="600" fill="#1f2328">Ổ cắm sạc</text>
+      <text x="202" y="188" font-size="11.5" fill="#64748b">Đang tắt</text>
+      <rect x="288" y="110" width="36" height="20" rx="10" fill="#cbd5e1"/><circle cx="298" cy="120" r="8" fill="#fff"/>
+      <!-- fan -->
+      <rect x="24" y="226" width="312" height="110" rx="16" fill="#eff6ff" stroke="#3b82f6"/>
+      <circle cx="52" cy="256" r="16" fill="#3b82f6"/><text x="52" y="261" font-size="14" text-anchor="middle" fill="#fff">🌀</text>
+      <text x="78" y="254" font-size="13.5" font-weight="600" fill="#1f2328">Quạt treo tường</text>
+      <text x="78" y="271" font-size="11.5" fill="#2563eb">Bật · Tốc độ 2</text>
+      <rect x="288" y="244" width="36" height="20" rx="10" fill="#3b82f6"/><circle cx="314" cy="254" r="8" fill="#fff"/>
+      <g font-size="12.5" text-anchor="middle" font-weight="600">
+        <rect x="40" y="290" width="62" height="30" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="71" y="310" fill="#1e40af">1</text>
+        <rect x="112" y="290" width="62" height="30" rx="8" fill="#3b82f6"/><text x="143" y="310" fill="#fff">2</text>
+        <rect x="184" y="290" width="62" height="30" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="215" y="310" fill="#1e40af">3</text>
+        <rect x="256" y="290" width="62" height="30" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="287" y="310" fill="#1e40af">⏱</text>
+      </g>
+      <!-- AC -->
+      <rect x="24" y="350" width="312" height="180" rx="16" fill="#f0f9ff" stroke="#0ea5e9"/>
+      <circle cx="52" cy="380" r="16" fill="#0ea5e9"/><text x="52" y="385" font-size="14" text-anchor="middle" fill="#fff">❄</text>
+      <text x="78" y="378" font-size="13.5" font-weight="600" fill="#1f2328">Điều hoà</text>
+      <text x="78" y="395" font-size="11.5" fill="#0369a1">Làm mát · Gió tự động</text>
+      <rect x="288" y="368" width="36" height="20" rx="10" fill="#0ea5e9"/><circle cx="314" cy="378" r="8" fill="#fff"/>
+      <circle cx="94" cy="458" r="22" fill="#fff" stroke="#bae6fd"/><text x="94" y="466" font-size="24" text-anchor="middle" fill="#0369a1">−</text>
+      <text x="180" y="472" font-size="40" font-weight="700" text-anchor="middle" fill="#0c4a6e">26°</text>
+      <circle cx="266" cy="458" r="22" fill="#fff" stroke="#bae6fd"/><text x="266" y="466" font-size="22" text-anchor="middle" fill="#0369a1">+</text>
+      <g font-size="11" text-anchor="middle" fill="#0369a1">
+        <text x="94" y="512">Chế độ</text><text x="180" y="512">Tốc độ gió</text><text x="266" y="512">Hẹn giờ</text>
+      </g>
+    </svg>
+    </div>
+    <div>
+      <ul>
+        <li><b>Nhân viên:</b> trong <i>Chi tiết bàn</i> có thêm tab <b>“Thiết bị”</b>. Sơ đồ bàn hiện icon nhỏ cho biết bàn đang bật thiết bị nào, bàn trống mà còn bật thiết bị thì cảnh báo.</li>
+        <li><b>Chủ quán:</b> màn <b>Quản lý thiết bị</b> lọc theo khu/bàn. Thêm thiết bị (quét mã hoặc chọn thiết bị đang online), đặt tên, gán bàn, đặt tên kênh, đánh dấu cho phép khách, sửa giới hạn, gỡ khỏi bàn, xoá.</li>
+        <li><b>Khách (tương lai):</b> trên web menu có thêm nút <b>“Tiện ích bàn”</b>, chỉ hiện thiết bị được phép và chỉ những thao tác trong giới hạn.</li>
+        <li>Mỗi thiết bị hiển thị dạng thẻ giống app Hunonic: icon, tên, trạng thái, công tắc nhanh; chạm vào thẻ để mở điều khiển chi tiết.</li>
+        <li>Thiết bị <b>offline</b>: thẻ mờ, nhãn “Mất kết nối”, khoá thao tác.</li>
+        <li>Đang chờ thiết bị phản hồi: nút hiện spinner. Hết 5 giây không có phản hồi → trả về trạng thái cũ và báo “Thiết bị không phản hồi”.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>15.4 Kiến trúc MQTT</h3>
+  <p><b>Nguyên tắc:</b> web khách <b>không bao giờ</b> kết nối MQTT trực tiếp. Mọi lệnh đi qua Backend để kiểm tra quyền, giới hạn và ghi log. Backend là cầu nối duy nhất giữa ứng dụng và broker.</p>
+  <ul>
+    <li>App nhân viên (web hoặc React Native) gửi lệnh qua Socket.IO / REST tới Backend như các chức năng khác.</li>
+    <li>Nếu app nhân viên làm bằng React Native và muốn tái sử dụng code điều khiển của app Hunonic thì có thể kết nối MQTT trực tiếp. Khi đó broker phải có ACL theo tài khoản, và vẫn gửi bản ghi log về Backend.</li>
+  </ul>
+  <div class="diagram">
+  <svg viewBox="0 0 940 440" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12">
+    <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <marker id="sq2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+    <g text-anchor="middle" font-weight="600">
+      <rect x="40" y="14" width="160" height="40" rx="8" fill="#e6f6f0" stroke="#059669"/><text x="120" y="32">App nhân viên</text><text x="120" y="47" font-size="10.5" font-weight="400" fill="#5d646d">(tương lai: web khách)</text>
+      <rect x="290" y="14" width="160" height="40" rx="8" fill="#eef1f5" stroke="#475569"/><text x="370" y="39">Backend</text>
+      <rect x="520" y="14" width="160" height="40" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="600" y="39">MQTT Broker</text>
+      <rect x="740" y="14" width="160" height="40" rx="8" fill="#f1ebff" stroke="#7c3aed"/><text x="820" y="39">Thiết bị tại bàn</text>
+    </g>
+    <g stroke="#cbd5e1" stroke-dasharray="4 4"><path d="M120 54V430M370 54V430M600 54V430M820 54V430"/></g>
+    <g stroke="#334155" stroke-width="1.4" fill="none" marker-end="url(#sq)">
+      <path d="M120 90H366"/>
+      <path d="M370 130C410 130 410 160 374 160"/>
+      <path d="M370 200H596"/>
+      <path d="M600 235H816"/>
+      <path d="M820 275H604"/>
+      <path d="M600 310H374"/>
+      <path d="M370 345C410 345 410 370 374 370"/>
+      <path d="M370 405H124"/>
+    </g>
+    <g fill="#1f2328">
+      <text x="128" y="84">① device:control {deviceId, endpoint, value}</text>
+      <text x="414" y="140">② Kiểm tra quyền, giới hạn,</text><text x="414" y="155">phiên bàn; tạo msg_id</text>
+      <text x="378" y="194">③ publish …/{deviceId}/cmd  (QoS 1)</text>
+      <text x="608" y="229">④ chuyển lệnh</text>
+      <text x="608" y="269">⑤ publish …/{deviceId}/state (retain)</text>
+      <text x="382" y="304">⑥ nhận state kèm msg_id</text>
+      <text x="414" y="355">⑦ Cập nhật cache/DB,</text><text x="414" y="370">ghi device_logs</text>
+      <text x="128" y="399">⑧ device:state → room table:{id}</text>
+    </g>
+    <text x="128" y="426" fill="#b91c1c" font-size="11.5">Quá 5 giây không có ⑥ → báo “Thiết bị không phản hồi”, UI trả về trạng thái cũ.</text>
+  </svg>
+  </div>
+
+  <h3>15.5 Topic &amp; payload (đề xuất)</h3>
+  <p class="muted">Cấu trúc topic dưới đây là đề xuất. Khi triển khai nên <b>dùng lại đúng chuẩn topic/command hiện có của thiết bị Hunonic</b>, chỉ thêm lớp “room = bàn” ở phía Backend.</p>
+  <table>
+    <tr><th>Topic</th><th>Chiều</th><th>Mục đích</th></tr>
+    <tr><td><code>qr/{storeId}/dev/{deviceId}/cmd</code></td><td>Backend → TB</td><td>Lệnh điều khiển (bật/tắt kênh, tốc độ quạt, nhiệt độ…)</td></tr>
+    <tr><td><code>qr/{storeId}/dev/{deviceId}/state</code></td><td>TB → Backend</td><td>Trạng thái hiện tại (retain = true)</td></tr>
+    <tr><td><code>qr/{storeId}/dev/{deviceId}/config/set</code></td><td>Backend → TB</td><td>Cấu hình: đổi tên, gán bàn, tên kênh, tham số</td></tr>
+    <tr><td><code>qr/{storeId}/dev/{deviceId}/config/ack</code></td><td>TB → Backend</td><td>Xác nhận cấu hình / xoá thành công hay lỗi</td></tr>
+    <tr><td><code>qr/{storeId}/dev/{deviceId}/status</code></td><td>TB → Backend</td><td><code>online</code> / <code>offline</code> (LWT, retain)</td></tr>
+  </table>
+<pre>// Điều khiển kênh 2 của công tắc
+{ "msg_id": "c7f1…", "action": "set", "endpoint": 2, "value": 1,
+  "by": "staff:12", "ts": 1796190000 }
+
+// Điều khiển điều hoà (nhiệt độ ×10)
+{ "msg_id": "a91e…", "action": "set",
+  "power": 1, "mode": "cool", "temp": 260, "fan": 2, "by": "staff:12" }
+
+// Sửa thông tin / gán sang bàn khác
+{ "msg_id": "e02b…", "action": "update",
+  "name": "Quạt bàn 5", "room_id": "table_05",
+  "endpoints": [{ "id": 1, "name": "Đèn trần" }, { "id": 2, "name": "Ổ cắm" }] }
+
+// Gỡ khỏi bàn (thiết bị vẫn thuộc quán)
+{ "msg_id": "5d3c…", "action": "unassign" }
+
+// Xoá thiết bị khỏi hệ thống (thiết bị reset liên kết)
+{ "msg_id": "9b7a…", "action": "remove" }
+
+// Thiết bị báo trạng thái
+{ "msg_id": "c7f1…", "online": true,
+  "endpoints": [{ "id": 1, "value": 1 }, { "id": 2, "value": 1 }], "ts": 1796190001 }</pre>
+
+  <h3>15.6 Yêu cầu chức năng</h3>
+  <table>
+    <tr><th>Mã</th><th>Yêu cầu</th><th>Ưu tiên</th></tr>
+    <tr><td class="id">FR-D01</td><td>Chủ quán thêm thiết bị vào quán (quét mã QR trên thiết bị hoặc chọn từ danh sách thiết bị đang online), chọn loại, đặt tên, gán vào bàn hoặc khu vực.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D02</td><td>Sửa thông tin thiết bị: tên, icon, bàn, tên từng kênh. Thay đổi được đẩy xuống thiết bị qua <code>config/set</code> và chờ <code>config/ack</code>.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D03</td><td>Gỡ thiết bị khỏi bàn (<code>unassign</code>) và Xoá thiết bị (<code>remove</code>), cả hai cần xác nhận. Xoá khi thiết bị offline → đánh dấu “chờ xoá”, gửi lại khi thiết bị online.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D04</td><td>Điều khiển: công tắc (từng kênh), quạt (bật/tắt, tốc độ, hẹn giờ), điều hoà (bật/tắt, chế độ, nhiệt độ, gió).</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D05</td><td>Trạng thái realtime: mọi màn hình đang mở cùng bàn đều cập nhật khi có thay đổi (kể cả bật bằng công tắc vật lý).</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D06</td><td>Nút “Tắt tất cả” theo bàn và theo khu vực.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D07</td><td>Theo dõi online/offline, cảnh báo cho chủ quán khi thiết bị mất kết nối quá 10 phút.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D08</td><td>Nhật ký điều khiển: ai, thiết bị nào, lệnh gì, kết quả, thời gian.</td><td><span class="tag later">GĐ 4a</span></td></tr>
+    <tr><td class="id">FR-D09</td><td>Tự động theo phiên bàn: mở bàn → bật thiết bị được chọn; đóng bàn → tắt thiết bị của bàn.</td><td><span class="tag later">GĐ 4b</span></td></tr>
+    <tr><td class="id">FR-D10</td><td>Cài đặt <code>allow_guest_device_control</code> (mặc định tắt) và cờ <code>guest_controllable</code> + <code>guest_limits</code> cho từng thiết bị.</td><td><span class="tag later">GĐ 4b</span></td></tr>
+    <tr><td class="id">FR-D11</td><td>Màn “Tiện ích bàn” cho khách, tuân thủ các điều kiện ở 15.2.</td><td><span class="tag later">GĐ 4b</span></td></tr>
+  </table>
+
+  <h3>15.7 Bổ sung mô hình dữ liệu</h3>
+  <table>
+    <tr><th>Bảng</th><th>Trường chính</th></tr>
+    <tr><td><code>devices</code></td><td>id, store_id, area_id (nullable), table_id (nullable), hw_id / mac (unique), type (SWITCH / FAN / AC_IR / …), name, icon, endpoints (jsonb: id, name, type), capabilities (jsonb), <b>guest_controllable</b> (bool, mặc định false), <b>guest_limits</b> (jsonb), online, last_state (jsonb), last_seen_at, pending_action (NULL / REMOVE / CONFIG)</td></tr>
+    <tr><td><code>device_logs</code></td><td>id, device_id, table_session_id (nullable), actor_type (OWNER / STAFF / GUEST / AUTO), actor_id, action, payload (jsonb), result (OK / TIMEOUT / ERROR), created_at</td></tr>
+    <tr><td><code>table_device_rules</code></td><td>id, table_id, trigger (SESSION_OPEN / SESSION_CLOSE), device_id, endpoint, payload (jsonb)</td></tr>
+    <tr><td><code>stores.settings</code></td><td>thêm <code>allow_guest_device_control</code> (false), <code>staff_can_control_devices</code> (true), <code>auto_off_on_close</code></td></tr>
+  </table>
+
+  <h3>15.8 Bảo mật &amp; ngoại lệ</h3>
+  <table>
+    <tr><th>Vấn đề</th><th>Cách xử lý</th></tr>
+    <tr><td>Lộ thông tin đăng nhập MQTT</td><td>Chỉ Backend (và app nhân viên nếu dùng MQTT trực tiếp) có tài khoản broker. ACL giới hạn theo <code>storeId</code>, dùng TLS (port 8883 / WSS).</td></tr>
+    <tr><td>Khách điều khiển bàn khác</td><td>Backend xác định bàn từ <code>session_key</code>, không tin <code>deviceId</code> client gửi lên nếu thiết bị không thuộc bàn đó.</td></tr>
+    <tr><td>Khách bật/tắt liên tục để phá</td><td>Rate limit, giới hạn thao tác, chủ quán tắt quyền khách ngay lập tức; log có <code>table_session_id</code> để truy vết.</td></tr>
+    <tr><td>Hai người điều khiển cùng lúc</td><td>Trạng thái do thiết bị báo về (<code>state</code>) là nguồn đúng duy nhất; UI luôn cập nhật theo state mới nhất.</td></tr>
+    <tr><td>Thiết bị offline</td><td>Khoá thao tác; lệnh cấu hình/xoá được xếp hàng chờ gửi lại.</td></tr>
+    <tr><td>Broker hoặc Backend mất kết nối</td><td>Công tắc vật lý vẫn dùng bình thường; khi kết nối lại, đọc state đã retain để đồng bộ.</td></tr>
+    <tr><td>Khách về mà điều hoà vẫn bật</td><td>Đóng bàn → tự tắt (nếu bật <code>auto_off_on_close</code>); sơ đồ bàn cảnh báo “bàn trống còn bật thiết bị”.</td></tr>
+  </table>
+
+  <h3>15.9 Cần chốt riêng cho phần thiết bị</h3>
+  <ol>
+    <li>Thiết bị dùng <b>broker và cloud Hunonic hiện tại</b>, hay một broker riêng cho hệ thống gọi món? Điều này quyết định cách thêm/xoá thiết bị và cấu trúc topic.</li>
+    <li>App nhân viên có làm bằng React Native để tái sử dụng màn điều khiển của app Hunonic không?</li>
+    <li>Nhân viên có được điều khiển mặc định không, hay chỉ chủ quán?</li>
+    <li>Khi mở cho khách: những thiết bị và thao tác nào được phép, giới hạn nhiệt độ điều hoà bao nhiêu?</li>
+  </ol>
+</section>
+
 <section id="cau-hoi">
-  <h2><span class="num">15</span>Câu hỏi cần chốt với các bên</h2>
+  <h2><span class="num">16</span>Câu hỏi cần chốt với các bên</h2>
   <ol>
     <li>Khách có được gọi món ngay khi quét QR (chế độ A), hay phải đợi nhân viên mở bàn (chế độ B)? Lưu ý: nếu bật PIN bàn thì bắt buộc nhân viên mở bàn để sinh PIN.</li>
     <li>Giỏ hàng riêng từng điện thoại hay giỏ chung cho cả bàn?</li>
     <li>Thanh toán: chỉ tại quầy, hay cần thanh toán online ngay giai đoạn 1?</li>
-    <li>Bếp dùng màn hình (KDS), máy in phiếu, hay cả hai? Có tách quầy pha chế riêng không?</li>
+    <li>Bếp dùng màn hình (<abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>), máy in phiếu, hay cả hai? Có tách quầy pha chế riêng không?</li>
     <li>Có tính VAT / phí phục vụ không? Giá hiển thị đã gồm thuế chưa?</li>
     <li>Nhân viên dùng thiết bị gì: tablet chung của quán hay điện thoại cá nhân?</li>
     <li>Có cho phép khách huỷ đơn sau khi đã xác nhận không? Nhân viên có được tự giảm giá không?</li>
     <li>Một hay nhiều chi nhánh? Có cần menu/giá khác nhau giữa chi nhánh?</li>
     <li>Khi khách yêu cầu thanh toán thì có khoá gọi thêm món không?</li>
+    <li>Phần điều khiển thiết bị: xem các câu hỏi riêng ở mục 15.9 (dùng broker Hunonic hay riêng, quyền nhân viên, phạm vi mở cho khách).</li>
   </ol>
 </section>
 
-<p class="muted" style="text-align:center;font-size:13px">Tài liệu nháp để thảo luận · cập nhật sau khi chốt các câu hỏi ở mục 15</p>
+<p class="muted" style="text-align:center;font-size:13px">Tài liệu nháp để thảo luận · cập nhật sau khi chốt các câu hỏi ở mục 15.9 và 16</p>
 </main>
 </div>
 </body>
