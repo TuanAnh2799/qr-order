@@ -107,7 +107,7 @@
   <h1>Phân tích thiết kế yêu cầu<br>Hệ thống gọi món bằng QR tại bàn</h1>
   <p>Khách quét mã QR dán trên bàn → mở web menu → chọn món vào giỏ → đặt món → nhân viên xác nhận → chuyển xuống bếp chế biến → phục vụ. Mở rộng: mỗi bàn là một “room” để điều khiển thiết bị tại bàn (công tắc, quạt, điều hoà) qua MQTT.</p>
   <div class="meta">
-    <span class="pill">Phiên bản: 1.9 (thêm link demo)</span>
+    <span class="pill">Phiên bản: 2.0 (chú thích PWA)</span>
     <span class="pill">Ngày: 01/12/2026</span>
     <span class="pill">Tác nhân: Khách · Nhân viên · Chủ quán</span>
     <span class="pill">Hệ thống ngoài: Thiết bị IoT (MQTT)</span>
@@ -984,8 +984,20 @@ POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm
   </svg>
   </div>
   <ul>
-    <li><b>Web khách:</b> SPA nhẹ (Vue 3 / Nuxt hoặc Next.js), mobile-first, có thể cài như PWA. Không bắt khách tải app.</li>
-    <li><b>Nhân viên &amp; bếp:</b> làm web responsive trước cho nhanh; nếu cần push notification khi màn hình tắt, chuyển app nhân viên sang React Native.</li>
+    <li><b>Web khách:</b> SPA nhẹ (Vue 3 / Nuxt hoặc Next.js), mobile-first, có thể cài như <abbr title="PWA (Progressive Web App) = trang web dùng giống app: thêm icon ra màn hình chính, chạy toàn màn hình, mở được khi mạng yếu, nhận thông báo; không cần qua App Store / Google Play">PWA</abbr>. Không bắt khách tải app.
+      <div class="note" style="margin:8px 0 4px;font-size:13.5px">📝 <b>PWA – <i>Progressive Web App</i></b>: trang web được làm thêm để <b>dùng giống app cài trên máy</b> mà không cần lên App Store / Google Play.
+        <table style="margin:8px 0;font-size:13px">
+          <tr><th></th><th>Web thường</th><th>PWA</th></tr>
+          <tr><td>Mở bằng</td><td>Trình duyệt, bấm link</td><td>Bấm link, hoặc <b>icon trên màn hình chính</b> sau khi “cài”</td></tr>
+          <tr><td>Giao diện</td><td>Có thanh địa chỉ trình duyệt</td><td><b>Toàn màn hình</b>, nhìn như app</td></tr>
+          <tr><td>Mạng yếu / mất mạng</td><td>Không mở được</td><td>Vẫn mở được phần đã lưu (giao diện, ảnh, thực đơn)</td></tr>
+          <tr><td>Thông báo đẩy</td><td>Không</td><td>Có (Android đầy đủ; iPhone/iPad chỉ khi đã thêm ra màn hình chính, iOS 16.4+)</td></tr>
+          <tr><td>Cài đặt / cập nhật</td><td>Không cần</td><td>Không bắt buộc, không qua store; tự cập nhật khi mở</td></tr>
+        </table>
+        <b>Kỹ thuật:</b> web thường thêm file <code>manifest.json</code> (tên, icon, màu, chế độ toàn màn hình) và một <b>Service Worker</b> (JavaScript chạy ngầm để lưu sẵn file và nhận thông báo). Nuxt có <code>@vite-pwa/nuxt</code>, Next.js có <code>next-pwa</code>.<br>
+        <b>Trong dự án này:</b> khách <b>không cần cài</b>, quét QR là dùng; PWA chỉ giúp thực đơn mở nhanh hơn và chịu được wifi chập chờn. PWA hữu ích hơn cho <b>app nhân viên và màn hình bếp</b>: tablet của quán thêm ra màn hình chính, chạy toàn màn hình, nhận thông báo đơn mới, chưa cần làm app React Native. Giới hạn: trên iPhone/iPad thông báo khi tắt màn hình kém tin cậy hơn app native, nên nếu cần chắc chắn thì chuyển app nhân viên sang React Native (xem dòng dưới).
+      </div></li>
+    <li><b>Nhân viên &amp; bếp:</b> làm web responsive trước cho nhanh (cài dạng <abbr title="PWA (Progressive Web App) = trang web dùng giống app: thêm icon ra màn hình chính, chạy toàn màn hình, mở được khi mạng yếu, nhận thông báo; không cần qua App Store / Google Play">PWA</abbr> trên tablet của quán); nếu cần push notification khi màn hình tắt, chuyển app nhân viên sang React Native.</li>
     <li><b>Backend:</b> Node.js + PostgreSQL; Socket.IO với Redis adapter để chạy nhiều instance.</li>
     <li><b>Device service (GĐ 4):</b> module trong Backend giữ kết nối MQTT, chuyển lệnh từ app xuống thiết bị, nhận trạng thái và phát lại qua Socket.IO theo room <code>table:{id}</code>. Chỉ một nơi giữ kết nối, nên phân quyền và log tập trung. Chi tiết mục 15.4.</li>
     <li><b>Triển khai:</b> Docker; domain riêng cho web khách (QR in ra không đổi khi đổi hạ tầng).</li>
