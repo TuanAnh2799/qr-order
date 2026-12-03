@@ -83,6 +83,7 @@
   <a href="#luong">3. Luồng nghiệp vụ chính</a>
   <a href="#trang-thai">4. Trạng thái đơn &amp; món</a>
   <a href="#phuc-vu" style="padding-left:22px">4.1 Đánh dấu món đã lên</a>
+  <a href="#loai-mon" style="padding-left:22px">4.2 Loại món &amp; nơi xử lý</a>
   <a href="#usecase">5. Use case theo tác nhân</a>
   <a href="#chuc-nang">6. Yêu cầu chức năng</a>
   <a href="#phi-chuc-nang">7. Yêu cầu phi chức năng</a>
@@ -104,7 +105,7 @@
   <h1>Phân tích thiết kế yêu cầu<br>Hệ thống gọi món bằng QR tại bàn</h1>
   <p>Khách quét mã QR dán trên bàn → mở web menu → chọn món vào giỏ → đặt món → nhân viên xác nhận → chuyển xuống bếp chế biến → phục vụ. Mở rộng: mỗi bàn là một “room” để điều khiển thiết bị tại bàn (công tắc, quạt, điều hoà) qua MQTT.</p>
   <div class="meta">
-    <span class="pill">Phiên bản: 1.3 (chú thích KDS)</span>
+    <span class="pill">Phiên bản: 1.5 (thêm khu vực pha chế riêng)</span>
     <span class="pill">Ngày: 01/12/2026</span>
     <span class="pill">Tác nhân: Khách · Nhân viên · Chủ quán</span>
     <span class="pill">Hệ thống ngoài: Thiết bị IoT (MQTT)</span>
@@ -188,7 +189,7 @@
         <li>Quản lý bàn, khu vực, in QR</li>
         <li>Quản lý nhân viên và phân quyền</li>
         <li>Xem báo cáo doanh thu, món bán chạy</li>
-        <li>Cấu hình quán (giờ mở cửa, VAT, phí dịch vụ, PIN, quyền điều khiển thiết bị…)</li>
+        <li>Cấu hình quán (giờ mở cửa, VAT, phí dịch vụ, PIN, khu pha chế riêng, quyền điều khiển thiết bị…)</li>
         <li>Quản lý thiết bị tại bàn qua MQTT: thêm, sửa, gán bàn, xoá (GĐ 4)</li>
       </ul>
     </div>
@@ -332,7 +333,7 @@
     <tr><td><b>Sắp xếp</b></td><td>Món <code>READY</code> (bếp đã xong, đang chờ bưng) lên đầu và tô xanh; tiếp theo là món đang nấu / chờ nấu; món đã lên xuống cuối, gạch ngang. Bộ lọc mặc định “Chưa lên”.</td></tr>
     <tr><td><b>Tích nhiều món một lần</b></td><td>Chọn nhiều ô rồi bấm “Đánh dấu đã lên”. Có <b>hoàn tác trong 5 giây</b> và sửa lại sau đó (bỏ tích → món quay về <code>READY</code>, có ghi log).</td></tr>
     <tr><td><b>Lên một phần số lượng</b></td><td>Món có số lượng &gt; 1 (Trà đá ×4) có bộ đếm để ghi số đã lên (<code>served_quantity</code>). Món chỉ <code>SERVED</code> khi <code>served_quantity = quantity</code>.</td></tr>
-    <tr><td><b>Món không qua bếp</b></td><td>Nước đóng chai, khăn lạnh… (cờ <code>menu_items.skip_kitchen</code>) không hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>; nhân viên tích thẳng từ <code>QUEUED</code> sang <code>SERVED</code>.</td></tr>
+    <tr><td><b>Món không qua bếp</b></td><td>Món có nơi xử lý “Lấy tại quầy” (nước lọc, coca, khăn ướt…) không hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>; nhân viên lấy tại quầy và tích thẳng từ <code>QUEUED</code> sang <code>SERVED</code>. Chi tiết mục <a href="#loai-mon">4.2</a>.</td></tr>
     <tr><td><b>Tích món chưa READY</b></td><td>Cho phép tích “đã lên” cả khi món còn <code>QUEUED</code> / <code>COOKING</code>; hệ thống tự cập nhật <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> để bếp không làm lại món đó. Chi tiết ở phần <a href="#tich-chua-ready">“Tích món chưa READY”</a> bên dưới.</td></tr>
     <tr><td><b>Cảnh báo chờ bưng</b></td><td>Món <code>READY</code> quá X phút (mặc định 3) mà chưa được tích: thẻ bàn trên sơ đồ nhấp nháy, gửi nhắc nhân viên.</td></tr>
     <tr><td><b>Badge trên sơ đồ bàn</b></td><td>Bàn còn món chưa lên hiện badge “còn 3 món”; có món <code>READY</code> thì badge đổi màu xanh “có món chờ bưng”.</td></tr>
@@ -365,11 +366,93 @@
       </ul></td></tr>
   </table>
   <table>
-    <tr><th></th><th><code>skip_kitchen</code> (cấu hình món)</th><th>Tích món chưa READY</th></tr>
-    <tr><td>Bản chất</td><td>Cài đặt <b>cố định</b> cho món không bao giờ qua bếp</td><td>Xử lý <b>từng lần cụ thể</b></td></tr>
-    <tr><td>Ví dụ</td><td>Nước đóng chai, khăn lạnh</td><td>Món bình thường vẫn qua bếp, nhưng lần này nhân viên tự lấy</td></tr>
+    <tr><th></th><th>Loại món không qua bếp (mục 4.2)</th><th>Tích món chưa READY</th></tr>
+    <tr><td>Bản chất</td><td>Cấu hình <b>cố định</b> theo loại món (hoặc ghi đè ở từng món)</td><td>Xử lý <b>từng lần cụ thể</b></td></tr>
+    <tr><td>Ví dụ</td><td>Nước lọc, khăn ướt</td><td>Món bình thường vẫn qua bếp, nhưng lần này nhân viên tự lấy</td></tr>
     <tr><td>Hiện trên <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>?</td><td>Không bao giờ</td><td>Có, và tự ẩn khi nhân viên tích</td></tr>
   </table>
+
+  <h3 id="loai-mon">4.2 Loại món &amp; nơi xử lý (Bếp / Pha chế / Lấy tại quầy)</h3>
+  <p>Mỗi món có một <b>nơi xử lý</b>. Khi nhân viên xác nhận đơn, hệ thống <b>tách món theo nơi xử lý</b> và gửi đúng món tới đúng chỗ:</p>
+  <table>
+    <tr><th>Nơi xử lý</th><th>Ý nghĩa</th><th>Màn hình nhận món</th></tr>
+    <tr><td>🍳 <b>Bếp</b></td><td>Món cần nấu.</td><td><abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> bếp</td></tr>
+    <tr><td>🥤 <b>Pha chế</b></td><td>Đồ uống cần pha chế (sinh tố, cà phê, trà sữa, cocktail…). <b>Chỉ có khi quán bật “Có khu vực pha chế riêng”</b>.</td><td><abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> quầy pha chế</td></tr>
+    <tr><td>🧺 <b>Lấy tại quầy</b></td><td>Không cần chế biến: nước lọc, coca, bia, rượu, khăn ướt… Nhân viên lấy luôn và tích “đã lên”.</td><td>Không gửi đi đâu, chỉ hiện ở checklist nhân viên</td></tr>
+  </table>
+
+  <h3>Cài đặt “Có khu vực pha chế riêng”</h3>
+  <div class="note">
+    <b>☐ Quán có khu vực pha chế riêng</b> (Cài đặt quán, mặc định <b>không tích</b>)<br>
+    • <b>Có tích:</b> các đồ uống cần pha chế được chuyển sang <b>khu vực pha chế</b> để xử lý, trên một màn hình riêng của quầy pha chế. Bếp không thấy các món này.<br>
+    • <b>Không tích:</b> quán không tách quầy pha chế, nên <b>mọi món cần chế biến đều vào nhà bếp</b>, kể cả đồ uống pha chế. Riêng các món “Lấy tại quầy” (nước lọc, coca, bia, rượu…) vẫn không gửi xuống bếp.<br>
+    • Đổi cài đặt này chỉ áp dụng cho đơn xác nhận sau đó; món đã gửi đi giữ nguyên nơi xử lý.
+  </div>
+
+  <h3>Loại món mặc định</h3>
+  <table>
+    <tr><th>Loại món</th><th>Nơi xử lý mặc định</th><th>Khi quán <u>không</u> có khu pha chế</th><th>Ví dụ</th></tr>
+    <tr><td><b>Đồ ăn</b></td><td>🍳 Bếp</td><td>🍳 Bếp</td><td>Thịt quay, cơm rang, lẩu</td></tr>
+    <tr><td><b>Đồ chay</b></td><td>🍳 Bếp</td><td>🍳 Bếp</td><td>Đậu sốt cà, rau xào chay</td></tr>
+    <tr><td><b>Đồ uống pha chế</b></td><td>🥤 Pha chế</td><td>🍳 <b>Bếp</b> (tự chuyển)</td><td>Sinh tố, cà phê, trà sữa, nước ép</td></tr>
+    <tr><td><b>Nước đóng sẵn</b></td><td>🧺 Lấy tại quầy</td><td>🧺 Lấy tại quầy</td><td>Nước lọc, coca, bia, rượu</td></tr>
+    <tr><td><b>Khác</b></td><td>🧺 Lấy tại quầy</td><td>🧺 Lấy tại quầy</td><td>Khăn ướt, đá, giấy ăn</td></tr>
+  </table>
+  <p class="muted" style="font-size:13px">
+    • Chủ quán sửa được nơi xử lý của từng loại và thêm loại mới (ví dụ “Đồ nướng” → Bếp).<br>
+    • <b>Khi thêm / sửa món trong thực đơn</b>, chủ quán chọn loại món; nơi xử lý lấy theo loại, nhưng có thể <b>chỉnh riêng cho từng món</b>: <i>Qua bếp / Qua pha chế / Lấy tại quầy</i>. Ví dụ “Trà đá” thuộc Đồ uống pha chế nhưng nhân viên tự rót → chọn Lấy tại quầy. Lựa chọn “Qua pha chế” chỉ hiện khi quán bật khu pha chế riêng.<br>
+    • Quy tắc chọn nơi xử lý: <code>cấu hình riêng của món</code> → nếu không có thì <code>cấu hình của loại món</code> → nếu là Pha chế mà quán không có khu pha chế thì chuyển thành <code>Bếp</code>.
+  </p>
+
+  <h3>Ví dụ: đơn có 5 thứ</h3>
+  <div class="diagram"><svg viewBox="0 0 940 400" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12">
+    <defs><marker id="rt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+    <text x="140" y="30" text-anchor="middle" font-weight="700" fill="#2563eb">Đơn của Tầng 1 · Bàn 3</text>
+    <rect x="20" y="40" width="240" height="292" rx="12" fill="#eaf1ff" stroke="#2563eb"/>
+    <g font-size="12.5"><rect x="36" y="58" width="208" height="46" rx="8" fill="#fff" stroke="#fdba74"/><text x="48" y="78" font-weight="600">Thịt quay ×1</text><text x="48" y="95" font-size="10.5" fill="#c2410c">Đồ ăn · Bếp</text><rect x="36" y="112" width="208" height="46" rx="8" fill="#fff" stroke="#fdba74"/><text x="48" y="132" font-weight="600">Cơm rang ×1</text><text x="48" y="149" font-size="10.5" fill="#c2410c">Đồ ăn · Bếp</text><rect x="36" y="166" width="208" height="46" rx="8" fill="#fff" stroke="#c4b5fd"/><text x="48" y="186" font-weight="600">Sinh tố bơ ×1</text><text x="48" y="203" font-size="10.5" fill="#6d28d9">Đồ uống pha chế · Pha chế</text><rect x="36" y="220" width="208" height="46" rx="8" fill="#fff" stroke="#93c5fd"/><text x="48" y="240" font-weight="600">Nước lọc ×2</text><text x="48" y="257" font-size="10.5" fill="#0369a1">Nước đóng sẵn · Lấy tại quầy</text><rect x="36" y="274" width="208" height="46" rx="8" fill="#fff" stroke="#93c5fd"/><text x="48" y="294" font-weight="600">Khăn ướt ×2</text><text x="48" y="311" font-size="10.5" fill="#0369a1">Khác · Lấy tại quầy</text></g>
+    <rect x="320" y="160" width="150" height="60" rx="10" fill="#eef1f5" stroke="#475569"/>
+    <text x="395" y="185" text-anchor="middle" font-weight="700">Nhân viên xác nhận</text><text x="395" y="203" text-anchor="middle" font-size="11" fill="#5d646d">tách theo nơi xử lý</text>
+    <path d="M262 190H318" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#rt)"/>
+    <path d="M472 172C530 120 560 70 598 64" stroke="#c2410c" stroke-width="1.6" fill="none" marker-end="url(#rt)"/>
+    <path d="M472 186C530 172 565 160 598 158" stroke="#6d28d9" stroke-width="1.6" fill="none" marker-end="url(#rt)"/>
+    <path d="M472 208C530 250 560 285 598 290" stroke="#0369a1" stroke-width="1.6" fill="none" marker-end="url(#rt)"/>
+    <rect x="600" y="14" width="320" height="100" rx="12" fill="#fff1e8" stroke="#c2410c"/>
+    <text x="616" y="36" font-weight="700" fill="#c2410c">Màn hình bếp – 2 món</text>
+    <text x="616" y="60">□ Thịt quay ×1</text><text x="616" y="80">□ Cơm rang ×1</text>
+    <text x="616" y="102" font-size="10.5" fill="#9a3412">Quán không có khu pha chế → Sinh tố bơ cũng hiện ở đây</text>
+    <rect x="600" y="126" width="320" height="64" rx="12" fill="#f5f3ff" stroke="#6d28d9"/>
+    <text x="616" y="148" font-weight="700" fill="#6d28d9">Màn hình pha chế – 1 món</text>
+    <text x="616" y="172">□ Sinh tố bơ ×1 <tspan font-size="10.5" fill="#6d28d9">(chỉ khi quán bật “khu pha chế riêng”)</tspan></text>
+    <rect x="600" y="204" width="320" height="160" rx="12" fill="#e6f6f0" stroke="#059669"/>
+    <text x="616" y="226" font-weight="700" fill="#047857">Nhân viên / chủ quán – thấy đủ 5 món</text>
+    <g font-size="12">
+      <text x="620" y="250">⏳ Thịt quay ×1 <tspan fill="#c2410c" font-size="10.5">· bếp đang làm</tspan></text>
+      <text x="620" y="272">⏳ Cơm rang ×1 <tspan fill="#c2410c" font-size="10.5">· bếp đang làm</tspan></text>
+      <text x="620" y="294">⏳ Sinh tố bơ ×1 <tspan fill="#6d28d9" font-size="10.5">· pha chế đang làm</tspan></text>
+      <text x="620" y="316">☑ Nước lọc ×2 <tspan fill="#0369a1" font-size="10.5">· lấy tại quầy → đã lên</tspan></text>
+      <text x="620" y="338">☑ Khăn ướt ×2 <tspan fill="#0369a1" font-size="10.5">· lấy tại quầy → đã lên</tspan></text>
+    </g>
+    <text x="470" y="390" text-anchor="middle" font-size="11" fill="#64748b">Khách vẫn thấy cả 5 món trong “Món đã gọi”, hoá đơn tính đủ 5 món.</text>
+  </svg></div>
+  <table>
+    <tr><th>Góc nhìn</th><th>Thấy gì</th></tr>
+    <tr><td><b>Bếp</b></td><td>Chỉ món cần nấu: Thịt quay, Cơm rang (thêm Sinh tố bơ nếu quán không có khu pha chế). Bếp không thấy nước lọc, khăn ướt.</td></tr>
+    <tr><td><b>Quầy pha chế</b> (nếu có)</td><td>Chỉ Sinh tố bơ.</td></tr>
+    <tr><td><b>Nhân viên, chủ quán</b></td><td>Đủ 5 món, mỗi món ghi rõ nơi xử lý. Món “Lấy tại quầy” hiện trong checklist ngay sau khi xác nhận đơn để nhân viên mang ra và tích “đã lên”.</td></tr>
+    <tr><td><b>Khách</b></td><td>Đủ 5 món trong “Món đã gọi”, trạng thái từng món như mục 4.1.</td></tr>
+    <tr><td><b>Hoá đơn / báo cáo</b></td><td>Tính đủ 5 món; báo cáo lọc được theo loại món.</td></tr>
+  </table>
+
+  <h3>Quy tắc xử lý</h3>
+  <ul>
+    <li><b>Món ở Bếp / Pha chế:</b> <code>QUEUED</code> → <code>COOKING</code> → <code>READY</code> → <code>SERVED</code>. Quầy pha chế dùng cùng giao diện <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr> với bếp, chỉ khác bộ lọc trạm.</li>
+    <li><b>Món “Lấy tại quầy”:</b> <code>QUEUED</code> → <code>SERVED</code> (không có <code>COOKING</code> / <code>READY</code>).</li>
+    <li><b>Tích nhanh khi xác nhận đơn:</b> màn duyệt đơn có ô <i>“Đã mang ra luôn các món lấy tại quầy”</i>. Hữu ích ở chế độ “Nhân viên ra bàn xác nhận” (mục 8.1).</li>
+    <li><b>Đơn không có món nào cho một trạm</b> thì trạm đó không có thẻ (ví dụ khách gọi thêm 2 chai nước: không tạo thẻ ở bếp lẫn pha chế).</li>
+    <li><b>Món “Lấy tại quầy” chưa được tích</b> sau X phút (mặc định 3) → nhắc nhân viên.</li>
+    <li>Khi tạo dòng món trong đơn, lưu lại <code>prep_station</code> (snapshot) để đổi cấu hình sau này không làm sai đơn cũ.</li>
+    <li>Món ở Bếp / Pha chế mà nhân viên tự lấy được thì vẫn dùng quy tắc “Tích món chưa READY” ở mục 4.1.</li>
+  </ul>
 </section>
 
 <!-- 5 -->
@@ -502,7 +585,7 @@
     <tr><td class="id">UC-C02</td><td>Chủ quán</td><td>Quản lý bàn &amp; QR</td><td>CRUD khu vực/bàn, sinh QR, in hàng loạt (PDF), đổi mã QR khi bị lộ.</td></tr>
     <tr><td class="id">UC-C03</td><td>Chủ quán</td><td>Quản lý nhân viên</td><td>Tạo tài khoản, gán vai trò, khoá tài khoản.</td></tr>
     <tr><td class="id">UC-C04</td><td>Chủ quán</td><td>Báo cáo</td><td>Doanh thu theo ngày/ca, món bán chạy, số đơn bị từ chối, thời gian ra món TB.</td></tr>
-    <tr><td class="id">UC-C05</td><td>Chủ quán</td><td>Cấu hình quán</td><td>Tên, logo, giờ mở cửa, VAT, phí phục vụ, chế độ mở bàn, <b>bật/tắt yêu cầu mã PIN bàn</b> (mục 8.1).</td></tr>
+    <tr><td class="id">UC-C05</td><td>Chủ quán</td><td>Cấu hình quán</td><td>Tên, logo, giờ mở cửa, VAT, phí phục vụ, chế độ mở bàn, <b>bật/tắt yêu cầu mã PIN bàn</b> (mục 8.1), <b>có khu vực pha chế riêng</b> (mục 4.2).</td></tr>
     <tr><td class="id">UC-C06</td><td>Chủ quán</td><td>Quản lý thiết bị tại bàn</td><td>Thêm, sửa thông tin, gán bàn, gỡ, xoá thiết bị qua MQTT (mục 15). <span class="tag later">GĐ 4</span></td></tr>
     <tr><td class="id">UC-N13</td><td>Nhân viên</td><td>Điều khiển thiết bị tại bàn</td><td>Bật/tắt công tắc, quạt, điều hoà của bàn; “Tắt tất cả”. <span class="tag later">GĐ 4</span></td></tr>
     <tr><td class="id">UC-K09</td><td>Khách</td><td>Điều khiển tiện ích bàn</td><td><b>Hiện đang tắt.</b> Chỉ mở khi chủ quán cho phép, trong giới hạn từng thiết bị. <span class="tag later">GĐ 4b</span></td></tr>
@@ -539,6 +622,7 @@
     <tr><td class="id">FR-N06</td><td>Tạo đơn hộ khách từ menu; đơn tự CONFIRMED.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N07</td><td>Mở bàn, đóng bàn, chuyển bàn (khách đổi chỗ: chuyển cả phiên sang bàn trống). <b>Không làm chức năng gộp bàn.</b></td><td><span class="tag mvp">MVP</span> chuyển bàn: <span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-N18</td><td><b>Gộp hoá đơn khi thanh toán</b>: khách ngồi ghép nhiều bàn (kê Bàn 2 sang Bàn 1) mà mỗi bàn tự gọi món thì mỗi bàn vẫn là một phiên riêng, món tính riêng theo bàn. Khi thanh toán, nhân viên chọn thêm các bàn cần gộp → một hoá đơn chung (bill liệt kê món theo từng bàn), thanh toán xong thì đóng tất cả các phiên đã gộp. Cho phép tách lại trước khi chốt.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N19</td><td>Món không qua bếp hiện nhãn “Lấy tại quầy” trong checklist ngay khi xác nhận đơn; màn duyệt đơn có ô “Đã mang ra luôn các món lấy tại quầy” để tích <code>SERVED</code> cùng lúc xác nhận.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N08</td><td>Hoá đơn tạm tính theo phiên; giảm giá (% hoặc số tiền, cần quyền); ghi nhận tiền mặt / chuyển khoản / thẻ; in bill.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N09</td><td>Huỷ món đã xác nhận phải nhập lý do và được ghi log.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N13</td><td>Checklist món theo phiên bàn: gộp mọi lần gọi, lọc “Chưa lên”, món READY lên đầu (mục 4.1).</td><td><span class="tag mvp">MVP</span></td></tr>
@@ -552,18 +636,20 @@
   <p class="muted" style="font-size:13px">📝 <b>KDS</b> – <i>Kitchen Display System</i>: màn hình hiển thị món cho bếp, thay cho phiếu order giấy.</p>
   <table>
     <tr><th>Mã</th><th>Yêu cầu</th><th>Ưu tiên</th></tr>
-    <tr><td class="id">FR-B01</td><td>Chỉ hiện món thuộc đơn CONFIRMED; dạng thẻ theo đơn (bàn, giờ, danh sách món, ghi chú nổi bật).</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-B01</td><td>Chỉ hiện món thuộc đơn CONFIRMED <b>có nơi xử lý là trạm của màn hình đó</b> (Bếp hoặc Pha chế, mục 4.2); dạng thẻ theo đơn (bàn, giờ, danh sách món, ghi chú nổi bật). Đơn không có món cho trạm thì không tạo thẻ.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B02</td><td>Chạm để chuyển trạng thái món; chạm “Xong cả đơn” cho nhanh.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B03</td><td>Đồng hồ thời gian chờ trên mỗi thẻ, đổi màu khi quá ngưỡng.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B04</td><td>Bật/tắt “hết món” trực tiếp từ <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B05</td><td>In phiếu bếp qua máy in nhiệt (LAN/Bluetooth).</td><td><span class="tag later">Sau</span></td></tr>
-    <tr><td class="id">FR-B06</td><td>Phân trạm (bếp nóng / pha chế / nướng): món tự định tuyến tới đúng màn hình.</td><td><span class="tag later">Sau</span></td></tr>
+    <tr><td class="id">FR-B06</td><td><b>Màn hình quầy pha chế</b> (khi quán bật “Có khu vực pha chế riêng”): cùng giao diện bếp, chỉ nhận món có nơi xử lý Pha chế. Về sau có thể chia thêm trạm (bếp nóng, nướng…).</td><td><span class="tag mvp">MVP</span></td></tr>
   </table>
 
   <h3>6.4 Quản trị (Chủ quán)</h3>
   <table>
     <tr><th>Mã</th><th>Yêu cầu</th><th>Ưu tiên</th></tr>
-    <tr><td class="id">FR-C01</td><td>CRUD danh mục, món, ảnh (nén tự động), giá, nhóm tuỳ chọn; sắp xếp kéo thả; ẩn/hiện.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-C01</td><td>CRUD danh mục, món, ảnh (nén tự động), giá, nhóm tuỳ chọn; sắp xếp kéo thả; ẩn/hiện. Khi thêm / sửa món bắt buộc chọn <b>loại món</b>.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-C10</td><td>Quản lý loại món và nơi xử lý: mặc định Đồ ăn, Đồ chay (Bếp), Đồ uống pha chế (Pha chế, hoặc Bếp nếu quán không có khu pha chế), Nước đóng sẵn, Khác (Lấy tại quầy); thêm loại mới. Khi thêm / sửa món chỉnh riêng được <i>Qua bếp / Qua pha chế / Lấy tại quầy</i> (mục 4.2).</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-C11</td><td>Cài đặt quán <b>“Có khu vực pha chế riêng”</b> (mặc định tắt). Tắt: món pha chế vào bếp; bật: món pha chế sang màn hình pha chế.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C02</td><td>Tạo từng khu vực: nhập tên khu + số lượng bàn → sinh Bàn 1…n; thêm khu mới bằng cách tạo lại; thêm bàn vào khu có sẵn; CRUD khu vực &amp; bàn dạng cây; sinh QR; xuất PDF in hàng loạt (kèm tên khu, tên bàn, mã bàn, logo). Chi tiết mục 9.1.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C03</td><td>Tạo lại (rotate) mã QR cho 1 bàn – mã cũ vô hiệu ngay.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C04</td><td>Quản lý nhân viên: tạo, khoá, đặt lại mật khẩu/PIN, vai trò STAFF/KITCHEN/OWNER.</td><td><span class="tag mvp">MVP</span></td></tr>
@@ -668,17 +754,18 @@
   <h2><span class="num">9</span>Mô hình dữ liệu (đề xuất)</h2>
   <table>
     <tr><th>Bảng</th><th>Trường chính</th><th>Ghi chú</th></tr>
-    <tr><td><code>stores</code></td><td>id, name, logo_url, settings (jsonb: vat, service_fee, open_mode, <b>require_table_pin</b>, pin_length, <b>allow_guest_device_control</b>, staff_can_control_devices, auto_off_on_close, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
-    <tr><td><code>users</code></td><td>id, store_id, name, username, password_hash, pin_hash, role (OWNER/STAFF/KITCHEN), is_active</td><td></td></tr>
+    <tr><td><code>stores</code></td><td>id, name, logo_url, settings (jsonb: vat, service_fee, open_mode, <b>has_bar_station</b>, <b>require_table_pin</b>, pin_length, <b>allow_guest_device_control</b>, staff_can_control_devices, auto_off_on_close, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
+    <tr><td><code>users</code></td><td>id, store_id, name, username, password_hash, pin_hash, role (OWNER/STAFF/KITCHEN), <b>station</b> (KITCHEN/BAR – với tài khoản bếp), is_active</td><td></td></tr>
     <tr><td><code>areas</code></td><td>id, store_id, name, <b>short_name</b>, sort_order, is_active</td><td>Bãi 1, Sân 1, Tầng 1… Chủ quán tạo khi khởi tạo quán, ít nhất 1 khu (mục 9.1).</td></tr>
     <tr><td><code>tables</code></td><td>id, store_id, area_id, name, <b>code</b>, qr_token (unique), capacity, sort_order, is_active</td><td><code>UNIQUE(area_id, name)</code>, <code>UNIQUE(store_id, code)</code>.</td></tr>
     <tr><td><code>table_sessions</code></td><td>id, table_id, <b>bill_id</b> (nullable), session_key, status (OPEN/BILL_REQUESTED/CLOSED), pin, opened_by, opened_at, closed_at</td><td>Một lượt ngồi.</td></tr>
-    <tr><td><code>categories</code></td><td>id, store_id, name, sort_order, is_visible</td><td></td></tr>
-    <tr><td><code>menu_items</code></td><td>id, category_id, name, description, price, image_url, is_available, is_visible, sort_order, <b>skip_kitchen</b></td><td><code>is_available=false</code> = hết món.</td></tr>
+    <tr><td><code>item_types</code></td><td>id, store_id, name, <b>prep_station</b> (KITCHEN / BAR / NONE), sort_order</td><td>Loại món và nơi xử lý mặc định (mục 4.2).</td></tr>
+    <tr><td><code>categories</code></td><td>id, store_id, name, sort_order, is_visible</td><td>Danh mục hiển thị trên menu (Món chính, Lẩu…), khác với loại món.</td></tr>
+    <tr><td><code>menu_items</code></td><td>id, category_id, name, description, price, image_url, is_available, is_visible, sort_order, <b>item_type_id</b>, <b>prep_station_override</b> (nullable)</td><td><code>is_available=false</code> = hết món.</td></tr>
     <tr><td><code>option_groups</code></td><td>id, menu_item_id, name, is_required, min_select, max_select</td><td>Size, Topping…</td></tr>
     <tr><td><code>options</code></td><td>id, group_id, name, extra_price</td><td></td></tr>
     <tr><td><code>orders</code></td><td>id, session_id, code, status, source (GUEST/STAFF), note, idempotency_key, confirmed_by, confirmed_at, <b>confirm_method (APP / AT_TABLE)</b>, reject_reason, version, created_at</td><td>Một lần gọi món.</td></tr>
-    <tr><td><code>order_items</code></td><td>id, order_id, menu_item_id, <b>name_snapshot, unit_price_snapshot</b>, quantity, <b>served_quantity</b>, options_snapshot (jsonb), note, status, <b>ready_at, served_at, served_by, served_from_status</b>, void_reason, updated_by</td><td>Lưu snapshot để đổi giá menu không ảnh hưởng đơn cũ.</td></tr>
+    <tr><td><code>order_items</code></td><td>id, order_id, menu_item_id, <b>name_snapshot, unit_price_snapshot</b>, quantity, <b>served_quantity</b>, <b>prep_station</b> (snapshot), options_snapshot (jsonb), note, status, <b>ready_at, served_at, served_by, served_from_status</b>, void_reason, updated_by</td><td>Lưu snapshot để đổi giá menu không ảnh hưởng đơn cũ.</td></tr>
     <tr><td><code>bills</code></td><td>id, subtotal, discount, service_fee, vat, total, payment_method, paid_at, cashier_id</td><td>Một hoá đơn gồm 1 hoặc nhiều phiên bàn (gộp hoá đơn khi thanh toán).</td></tr>
     <tr><td><code>service_requests</code></td><td>id, session_id, type (CALL_STAFF/REQUEST_BILL), status, created_at, handled_by</td><td></td></tr>
     <tr><td><code>audit_logs</code></td><td>id, user_id, action, entity, entity_id, payload (jsonb), created_at</td><td>Huỷ món, giảm giá, rotate QR…</td></tr>
@@ -787,7 +874,7 @@ POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm
   <table>
     <tr><th>Room</th><th>Sự kiện</th><th>Người nhận</th></tr>
     <tr><td><code>store:{id}:staff</code></td><td><code>order.created</code>, <code>order.cancelled</code>, <code>service.requested</code>, <code>item.ready</code></td><td>Nhân viên</td></tr>
-    <tr><td><code>store:{id}:kitchen</code></td><td><code>order.confirmed</code>, <code>item.voided</code>, <code>item.served</code> (ẩn thẻ món nhân viên đã mang ra)</td><td>Bếp</td></tr>
+    <tr><td><code>store:{id}:kitchen</code> / <code>store:{id}:bar</code></td><td><code>order.confirmed</code>, <code>item.voided</code>, <code>item.served</code> (ẩn thẻ món nhân viên đã mang ra)</td><td>Bếp</td></tr>
     <tr><td><code>session:{key}</code></td><td><code>order.confirmed</code>, <code>order.rejected</code>, <code>item.status_changed</code>, <code>item.served</code>, <code>session.closed</code></td><td>Khách tại bàn</td></tr>
     <tr><td><code>store:{id}:menu</code></td><td><code>menu.item_availability</code></td><td>Tất cả (cập nhật hết món)</td></tr>
     <tr><td><code>table:{id}</code></td><td><code>device.state</code>, <code>device.online</code>, <code>device.command_failed</code></td><td>Nhân viên / chủ quán đang mở bàn đó (khách khi được mở quyền)</td></tr>
