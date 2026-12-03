@@ -363,7 +363,7 @@ function vGuest() {
     }
   }
   const foot = G.view === 'menu' && cartQty
-    ? `<div class="cartbar" data-a="gview" data-v="cart"><span>🛒 ${cartQty} món · ${money(cartSum)}</span><span>Xem giỏ →</span></div>`
+    ? `<div class="cartbar" data-a="gview" data-v="cart"><span>🛒 ${G.cart.length} món${cartQty > G.cart.length ? ` (${cartQty} phần)` : ''} · ${money(cartSum)}</span><span>Xem giỏ →</span></div>`
     : G.view === 'orders' && sess ? `<div class="ph-foot"><button data-a="greq" data-v="CALL">🙋 Gọi nhân viên</button><button data-a="greq" data-v="BILL">🧾 Thanh toán</button></div>` : '';
   return `
   <div class="guest-wrap">
