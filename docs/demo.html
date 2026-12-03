@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo giao diện – Gọi món QR tại bàn</title>
+<style>
+:root{
+  --bg:#f4f3ef;--paper:#fff;--ink:#1f2328;--muted:#5d646d;--line:#e3e1dc;--soft:#f8fafc;
+  --user:#2563eb;--staff:#059669;--kitchen:#c2410c;--bar:#6d28d9;--owner:#7c3aed;
+  --warn:#ca8a04;--danger:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink)}
+button:hover{border-color:#c9c6bf}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.green{background:var(--staff);color:#fff;border-color:var(--staff)}
+button.orange{background:var(--kitchen);color:#fff;border-color:var(--kitchen)}
+button.ghost{background:transparent}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff}
+.topbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.topbar h1{font-size:16px;margin:0 12px 0 0}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+.roles button{border-radius:999px;padding:6px 14px;font-weight:600}
+.roles button.on{color:#fff}
+.roles button[data-role=guest].on{background:var(--user);border-color:var(--user)}
+.roles button[data-role=staff].on{background:var(--staff);border-color:var(--staff)}
+.roles button[data-role=kitchen].on{background:var(--kitchen);border-color:var(--kitchen)}
+.roles button[data-role=owner].on{background:var(--owner);border-color:var(--owner)}
+.topbar .sp{flex:1}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;margin-left:4px}
+main{padding:20px;max-width:1280px;margin:0 auto}
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:16px}
+.hint b{color:#92400e}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.st-KITCHEN{background:#ffedd5;color:#c2410c}.st-BAR{background:#ede9fe;color:#6d28d9}.st-NONE{background:#e0f2fe;color:#0369a1}
+.s-QUEUED{background:#f1f5f9;color:#475569}.s-COOKING{background:#ffedd5;color:#c2410c}.s-READY{background:#dcfce7;color:#15803d}.s-SERVED{background:#e0e7ff;color:#4338ca}.s-VOID{background:#fee2e2;color:#b91c1c}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+/* guest */
+.guest-wrap{display:grid;grid-template-columns:1fr 390px;gap:24px;align-items:start}
+.phone{width:390px;height:780px;border:10px solid #1f2328;border-radius:44px;background:#fff;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ph-head{padding:18px 18px 10px;border-bottom:1px solid var(--line)}
+.ph-head .shop{font-weight:700;font-size:17px}
+.ph-tabs{display:flex;border-bottom:1px solid var(--line)}
+.ph-tabs button{flex:1;border:0;border-radius:0;padding:10px;background:#fff;color:var(--muted);font-weight:600}
+.ph-tabs button.on{color:var(--user);box-shadow:inset 0 -2px 0 var(--user)}
+.ph-body{flex:1;overflow:auto;padding:12px 14px 90px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin;cursor:grab;user-select:none}
+.chips.dragging{cursor:grabbing}
+.chips button{flex:none}
+.menu-top{position:sticky;top:-12px;background:#fff;z-index:2;margin:-12px -14px 4px;padding:12px 14px 6px;border-bottom:1px solid #f1f5f9}
+.search{display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:10px;padding:0 8px;background:#f8fafc}
+.search input{border:0;background:transparent;flex:1;padding:8px 2px;outline:none}
+.search button{border:0;padding:2px 6px;color:#64748b}
+.chips button{border-radius:999px;white-space:nowrap;padding:4px 12px;font-size:13px}
+.chips button.on{background:var(--user);color:#fff;border-color:var(--user)}
+.mi{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;align-items:center}
+.mi .emo{width:56px;height:56px;border-radius:12px;background:#f8fafc;display:grid;place-items:center;font-size:30px;flex:none}
+.mi .nm{font-weight:600}
+.mi.off{opacity:.45}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;padding:0;border-radius:8px}
+.qty button.del{display:grid;place-items:center;color:#dc2626;border-color:#fecaca;background:#fef2f2;margin-left:4px}
+.qty button.del:hover{background:#fee2e2}
+.addbtn{width:32px;height:32px;border-radius:50%;padding:0;background:var(--user);color:#fff;border-color:var(--user);font-size:18px;line-height:1}
+.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--user);color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600}
+.ph-foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px}
+.ph-foot button{flex:1;padding:10px}
+.progress{height:10px;border-radius:5px;background:#e2e8f0;overflow:hidden;margin:6px 0 4px}
+.progress div{height:100%;background:#10b981}
+.gl{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9}
+.notice{border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.n-blue{background:#eff6ff;color:#1e40af}.n-yellow{background:#fefce8;color:#854d0e}.n-red{background:#fef2f2;color:#991b1b}.n-green{background:#f0fdf4;color:#166534}
+.pinbox{display:flex;gap:8px;margin-top:6px}
+.pinbox input{width:120px;letter-spacing:6px;font-weight:700;text-align:center}
+/* staff */
+.staff-wrap{display:grid;grid-template-columns:1fr 430px;gap:16px;align-items:start}
+.tabsline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabsline button{border-radius:999px;font-size:13px;padding:4px 12px}
+.tabsline button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.area-h{font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:.04em;margin:14px 0 6px;text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;cursor:pointer;text-align:left;min-height:84px;position:relative}
+.tile .t{font-weight:700;font-size:15px}
+.tile .c{font-size:11px;color:#94a3b8}
+.tile .s{font-size:12px;margin-top:4px}
+.tile.busy{background:#ecfdf5;border-color:#10b981}
+.tile.pending{background:#fefce8;border-color:#ca8a04}
+.tile.bill{background:#f5f3ff;border-color:#7c3aed}
+.tile.ready{background:#dcfce7;border-color:#16a34a;box-shadow:0 0 0 3px #bbf7d0}
+.tile.sel{outline:3px solid var(--ink);outline-offset:2px}
+.tile .rem{position:absolute;top:8px;right:8px;font-size:10.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 6px}
+.panel{position:sticky;top:70px}
+.ptabs{display:flex;gap:4px;margin-bottom:10px}
+.ptabs button{flex:1;font-size:13px;padding:6px}
+.ptabs button.on{background:var(--staff);color:#fff;border-color:var(--staff)}
+.ord{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.ord.pend{border-color:#fcd34d;background:#fffdf5}
+.il{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eef0f2;font-size:13px}
+.il:last-child{border-bottom:0}
+.ck{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fff}
+.ck.r-READY{background:#ecfdf5;border-color:#10b981}
+.ck.r-NONE{background:#f0f9ff;border-color:#7dd3fc}
+.ck.done{background:#f8fafc;color:#94a3b8}
+.ck.done .nm{text-decoration:line-through}
+.ck input{width:20px;height:20px}
+.ck .nm{font-weight:600}
+.sub{font-size:11.5px}
+/* kitchen */
+.kds{background:#111827;border-radius:16px;padding:16px;min-height:640px;color:#e5e7eb}
+.kds .head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.kds .head button{background:#1f2937;color:#e5e7eb;border-color:#374151;border-radius:999px}
+.kds .head button.on{background:#f97316;border-color:#f97316;color:#fff}
+.kds .head button.on.bar{background:#8b5cf6;border-color:#8b5cf6}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col h3{margin:0 0 8px;font-size:13px;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em}
+.kc{background:#1f2937;border:1px solid #374151;border-radius:12px;padding:12px;margin-bottom:10px}
+.kc.late{border-color:#ef4444}
+.kc .kh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.kc .code{font-size:20px;font-weight:800;color:#fff}
+.kc .area{font-size:11px;color:#9ca3af}
+.kc .time{font-weight:700}
+.ki{display:flex;justify-content:space-between;align-items:center;width:100%;background:#111827;border:1px solid #374151;color:#e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:6px;text-align:left}
+.ki.COOKING{border-color:#f97316}
+.ki.READY{border-color:#22c55e;color:#86efac}
+.ki.SERVED{opacity:.4;text-decoration:line-through}
+.ki .q{font-weight:800;font-size:15px}
+.kc .all{width:100%;background:#16a34a;color:#fff;border-color:#16a34a;margin-top:4px}
+.soldout{margin-top:16px;border-top:1px solid #374151;padding-top:12px}
+.soldout button{background:#1f2937;color:#e5e7eb;border-color:#374151;margin:0 6px 6px 0;font-size:12.5px}
+.soldout button.off{background:#7f1d1d;border-color:#b91c1c;text-decoration:line-through}
+/* owner */
+.owner-wrap{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.onav{display:flex;flex-direction:column;gap:4px}
+.onav button{text-align:left;border:0;background:transparent;padding:8px 12px}
+.onav button.on{background:#fff;color:var(--owner);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi .v{font-size:24px;font-weight:800}
+.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px;padding:12px;background:var(--soft);border-radius:10px}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+.switch{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px;cursor:pointer}
+.switch input{width:20px;height:20px;margin-top:2px}
+.chipt{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:0 6px 6px 0;font-size:12.5px;background:#fff}
+@media (max-width:1000px){
+  .guest-wrap,.staff-wrap,.owner-wrap{grid-template-columns:1fr}
+  .phone{margin:0 auto;width:100%;max-width:390px;order:-1}
+  .cols{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .panel{position:static}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🍽️ Demo gọi món QR · <span id="storeTitle"></span></h1>
+  <div class="roles" id="roles"></div>
+  <div class="sp"></div>
+  <span class="muted" style="font-size:12px">Dữ liệu giả, chỉ lưu trong trang này</span>
+  <button data-a="reset">↺ Đặt lại demo</button>
+</div>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+/* ================= STATE ================= */
+let seq = 1;
+const uid = p => p + (seq++);
+const MIN = 60000;
+let S;
+
+function seed() {
+  seq = 1;
+  const now = Date.now();
+  const s = {
+    settings: { requirePin: false, hasBar: true, storeName: 'Quán Nhà Mình', storeAddress: '' },
+    areas: [
+      { id: 'a1', name: 'Tầng 1', short: 'T1' },
+      { id: 'a2', name: 'Sân 1', short: 'SAN1' }
+    ],
+    tables: [],
+    types: [
+      { id: 'ty1', name: 'Đồ ăn', station: 'KITCHEN' },
+      { id: 'ty2', name: 'Đồ chay', station: 'KITCHEN' },
+      { id: 'ty3', name: 'Đồ uống pha chế', station: 'BAR' },
+      { id: 'ty4', name: 'Nước đóng sẵn', station: 'NONE' },
+      { id: 'ty5', name: 'Khác', station: 'NONE' },
+      { id: 'ty6', name: 'Hoa quả', station: 'BAR' }
+    ],
+    categories: ['Món chính', 'Món chay', 'Đồ uống', 'Hoa quả', 'Khác'],
+    menu: [],
+    sessions: [], orders: [], requests: [], bills: [],
+    guest: { tableId: null, cart: [], pinOk: {}, view: 'menu', cat: 'Tất cả', q: '' },
+    ui: { role: 'guest', staffArea: 'all', staffTable: null, staffPanel: 'pending', sel: [], oos: [], oosMenu: true, billExtra: [], payMethod: 'Tiền mặt', kitchenStation: 'KITCHEN', ownerTab: 'dash' }
+  };
+  const mk = (areaId, short, n) => { for (let i = 1; i <= n; i++) s.tables.push({ id: uid('tb'), areaId, name: 'Bàn ' + i, code: short + '-' + String(i).padStart(2, '0') }); };
+  mk('a1', 'T1', 6); mk('a2', 'SAN1', 4);
+  const M = (name, emoji, price, cat, typeId, override = null, desc = '') => s.menu.push({ id: uid('m'), name, emoji, price, cat, typeId, override, desc, available: true });
+  M('Thịt quay', '🍖', 120000, 'Món chính', 'ty1', null, 'Da giòn, chấm xì dầu');
+  M('Cơm rang dưa bò', '🍛', 65000, 'Món chính', 'ty1');
+  M('Lẩu thái hải sản', '🍲', 250000, 'Món chính', 'ty1', null, 'Cho 2–3 người');
+  M('Gà nướng mật ong', '🍗', 180000, 'Món chính', 'ty1');
+  M('Gà chạy đồi', '🐓', 500000, 'Món chính', 'ty1', null, 'Gà ta thả đồi nguyên con, luộc hoặc nướng');
+  M('Đậu sốt cà chua', '🍅', 45000, 'Món chay', 'ty2');
+  M('Rau muống xào tỏi', '🥬', 40000, 'Món chay', 'ty2');
+  M('Sinh tố bơ', '🥑', 45000, 'Đồ uống', 'ty3');
+  M('Cà phê sữa đá', '☕', 30000, 'Đồ uống', 'ty3');
+  M('Trà đá', '🧊', 5000, 'Đồ uống', 'ty3', 'NONE', 'Nhân viên rót tại quầy');
+  M('Nước lọc', '💧', 10000, 'Đồ uống', 'ty4');
+  M('Coca', '🥤', 20000, 'Đồ uống', 'ty4');
+  M('Bia Hà Nội', '🍺', 25000, 'Đồ uống', 'ty4');
+  M('Hoa quả 4 mùa', '🍓', 500000, 'Hoa quả', 'ty6', null, 'Đĩa lớn tổng hợp trái cây theo mùa, cho 6–8 người');
+  M('Dưa hấu', '🍉', 60000, 'Hoa quả', 'ty6', null, 'Đĩa dưa hấu cắt miếng');
+  M('Xoài cát', '🥭', 80000, 'Hoa quả', 'ty6', null, 'Xoài cát Hoà Lộc');
+  M('Ổi lê', '🍐', 50000, 'Hoa quả', 'ty6', null, 'Kèm muối ớt');
+  M('Nho xanh', '🍇', 120000, 'Hoa quả', 'ty6');
+  M('Cam vàng', '🍊', 70000, 'Hoa quả', 'ty6', null, 'Cam bổ múi');
+  M('Khăn ướt', '🧻', 3000, 'Khác', 'ty5');
+  S = s;
+  const T = code => S.tables.find(t => t.code === code);
+  S.guest.tableId = T('T1-03').id;
+}
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const money = n => n.toLocaleString('vi-VN') + 'đ';
+const ago = t => Math.max(0, Math.floor((Date.now() - t) / MIN)) + "'";
+const typeOf = id => S.types.find(t => t.id === id);
+const areaOf = id => S.areas.find(a => a.id === id);
+const tableOf = id => S.tables.find(t => t.id === id);
+const menuOf = id => S.menu.find(m => m.id === id);
+const sessionOf = id => S.sessions.find(s => s.id === id);
+const activeSession = tableId => S.sessions.find(s => s.tableId === tableId && s.status !== 'CLOSED');
+const tLabel = t => (S.areas.length > 1 ? areaOf(t.areaId).name + ' · ' : '') + t.name;
+const sessTable = s => tableOf(s.tableId);
+const STATION = { KITCHEN: '🍳 Bếp', BAR: '🥤 Pha chế', NONE: '🧺 Lấy tại quầy' };
+const ST_LABEL = { QUEUED: 'Chờ làm', COOKING: 'Đang làm', READY: 'Xong – chờ bưng', SERVED: 'Đã lên', VOID: 'Đã huỷ' };
+function stationOf(m) {
+  let st = m.override || typeOf(m.typeId).station;
+  if (st === 'BAR' && !S.settings.hasBar) st = 'KITCHEN';
+  return st;
+}
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(msg) {
+  const el = $('#toast'); el.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = '', 2600);
+}
+const ordersOf = sid => S.orders.filter(o => o.sessionId === sid);
+const liveItems = sid => ordersOf(sid).filter(o => o.status === 'CONFIRMED' || o.status === 'COMPLETED').flatMap(o => o.items.map(i => ({ ...i, order: o })));
+function checkComplete(o) {
+  if (o.status === 'CONFIRMED' && o.items.every(i => i.status === 'SERVED' || i.status === 'VOID')) o.status = 'COMPLETED';
+}
+const pendingCount = () => S.orders.filter(o => o.status === 'PENDING').length;
+const reqCount = () => S.requests.filter(r => !r.done).length;
+
+/* ================= RENDER ================= */
+function render() {
+  const r = S.ui.role;
+  const kitchenCount = st => S.orders.filter(o => o.status === 'CONFIRMED').reduce((n, o) => n + o.items.filter(i => i.station === st && (i.status === 'QUEUED' || i.status === 'COOKING')).length, 0);
+  const staffBadge = pendingCount() + reqCount();
+  $('#storeTitle').textContent = S.settings.storeName;
+  $('#roles').innerHTML = `
+    <button data-a="role" data-role="guest" class="${r === 'guest' ? 'on' : ''}">📱 Khách</button>
+    <button data-a="role" data-role="staff" class="${r === 'staff' ? 'on' : ''}">🧑‍💼 Nhân viên${staffBadge ? `<span class="badge">${staffBadge}</span>` : ''}</button>
+    <button data-a="role" data-role="kitchen" class="${r === 'kitchen' ? 'on' : ''}">👨‍🍳 Bếp${S.settings.hasBar ? ' / Pha chế' : ''}${kitchenCount('KITCHEN') + kitchenCount('BAR') ? `<span class="badge">${kitchenCount('KITCHEN') + kitchenCount('BAR')}</span>` : ''}</button>
+    <button data-a="role" data-role="owner" class="${r === 'owner' ? 'on' : ''}">👑 Chủ quán</button>`;
+  // giữ vị trí cuộn và ô đang gõ khi vẽ lại giao diện
+  const scrolls = {};
+  document.querySelectorAll('[data-scroll]').forEach(el => scrolls[el.dataset.scroll] = [el.scrollTop, el.scrollLeft]);
+  const winY = window.scrollY;
+  const ae = document.activeElement, focusId = ae && ae.id, caret = ae && typeof ae.selectionStart === 'number' ? ae.selectionStart : null;
+  $('#app').innerHTML = ({ guest: vGuest, staff: vStaff, kitchen: vKitchen, owner: vOwner })[r]();
+  document.querySelectorAll('[data-scroll]').forEach(el => { const v = scrolls[el.dataset.scroll]; if (v) { el.scrollTop = v[0]; el.scrollLeft = v[1]; } });
+  if (window.scrollY !== winY) window.scrollTo(0, winY);
+  const onChip = document.querySelector('.chips button.on'); if (onChip) { const c = onChip.parentElement; if (onChip.offsetLeft < c.scrollLeft || onChip.offsetLeft + onChip.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = onChip.offsetLeft - 20; }
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (caret !== null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch (e) {} } }
+}
+
+/* ---------- GUEST ---------- */
+function gList() {
+  const G = S.guest, q = norm(G.q.trim());
+  return S.menu.filter(m => q ? norm(m.name + ' ' + (m.desc || '') + ' ' + m.cat).includes(q) : (G.cat === 'Tất cả' || m.cat === G.cat));
+}
+function gFilter() {
+  const G = S.guest, q = G.q.trim();
+  if (q) return `<div class="muted" style="font-size:12px;margin:6px 0 2px">${gList().length} kết quả cho “${esc(q)}”</div>`;
+  return `<div class="chips" data-scroll="chips">${['Tất cả', ...S.categories].map(c => `<button data-a="gcat" data-v="${esc(c)}" class="${G.cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>`;
+}
+function gResults() {
+  const G = S.guest, list = gList();
+  if (!list.length) return '<p class="muted" style="text-align:center;margin-top:30px">Không tìm thấy món phù hợp.</p>';
+  return list.map(m => { const inC = G.cart.find(c => c.menuId === m.id); return `
+      <div class="mi ${m.available ? '' : 'off'}">
+        <div class="emo">${m.emoji}</div>
+        <div style="flex:1;min-width:0"><div class="nm">${esc(m.name)}</div>
+          <div class="muted" style="font-size:12px">${esc(m.desc || m.cat)}</div>
+          <div style="font-weight:700;margin-top:2px">${money(m.price)}</div></div>
+        ${!m.available ? '<span class="tag s-VOID">Hết món</span>' : inC ? `<div class="qty"><button data-a="cart" data-id="${m.id}" data-d="-1">−</button><b>${inC.qty}</b><button data-a="cart" data-id="${m.id}" data-d="1">+</button></div>` : `<button class="addbtn" data-a="cart" data-id="${m.id}" data-d="1">+</button>`}
+      </div>`; }).join('');
+}
+function gSearchUpdate() {
+  const f = document.getElementById('gfilter'), r = document.getElementById('gresults');
+  if (f) f.innerHTML = gFilter();
+  if (r) r.innerHTML = gResults();
+  const b = document.querySelector('.ph-body'); if (b) b.scrollTop = 0;
+}
+function vGuest() {
+  const G = S.guest, t = tableOf(G.tableId), sess = activeSession(t.id);
+  const opts = S.areas.map(a => `<optgroup label="${esc(a.name)}">${S.tables.filter(x => x.areaId === a.id).map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(x.code)} – ${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
+  const cartQty = G.cart.reduce((n, c) => n + c.qty, 0), cartSum = G.cart.reduce((n, c) => n + c.qty * menuOf(c.menuId).price, 0);
+  const myOrders = sess ? ordersOf(sess.id) : [];
+  let body = '';
+  if (G.view === 'menu') {
+    body = `<div class="menu-top">
+        <div class="search"><span>🔍</span><input id="gq" placeholder="Tìm món: lẩu, bia, cà phê…" value="${esc(G.q)}" autocomplete="off"><button class="ghost" data-a="gqclear" title="Xoá">✕</button></div>
+        <div id="gfilter">${gFilter()}</div>
+      </div>
+      <div id="gresults">${gResults()}</div>`;
+  } else if (G.view === 'cart') {
+    let gate = '';
+    if (S.settings.requirePin && !sess) gate = `<div class="notice n-yellow">🔒 Bàn chưa được mở. Vui lòng gọi nhân viên mở bàn để nhận mã PIN.</div>`;
+    else if (S.settings.requirePin && sess && !G.pinOk[sess.id]) gate = `<div class="notice n-blue">🔑 Nhập mã PIN bàn (nhân viên đưa khi mở bàn)<div class="pinbox"><input id="pin" maxlength="4" inputmode="numeric" placeholder="••••"><button class="primary" data-a="pin">Xác nhận</button></div><div class="muted" style="font-size:11.5px;margin-top:4px">Gợi ý demo: xem PIN ở tab Nhân viên → chọn bàn này</div></div>`;
+    body = `<div class="between" style="margin-bottom:6px"><b style="font-size:16px">Giỏ hàng</b><button class="ghost" data-a="gview" data-v="menu">← Thêm món</button></div>
+      ${G.cart.length ? G.cart.map(c => { const m = menuOf(c.menuId); return `<div class="mi"><div class="emo" style="width:44px;height:44px;font-size:24px">${m.emoji}</div><div style="flex:1"><div class="nm">${esc(m.name)}</div><div class="muted">${money(m.price)}</div></div><div class="qty"><button data-a="cart" data-id="${m.id}" data-d="-1" data-min="1" ${c.qty <= 1 ? 'disabled' : ''}>−</button><b style="min-width:16px;text-align:center">${c.qty}</b><button data-a="cart" data-id="${m.id}" data-d="1">+</button><button class="del" title="Xoá khỏi giỏ" data-a="cartdel" data-id="${m.id}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div>`; }).join('') : '<p class="muted">Giỏ hàng trống.</p>'}
+      ${G.cart.length ? `<div class="between" style="margin:12px 0;font-size:16px"><span>Tạm tính</span><b>${money(cartSum)}</b></div>${gate}
+      <button class="primary" style="width:100%;padding:12px;font-weight:700" data-a="order" ${gate ? 'disabled' : ''}>Đặt món</button>` : ''}`;
+  } else {
+    if (!sess || !myOrders.length) body = `<p class="muted" style="text-align:center;margin-top:40px">Bạn chưa gọi món nào.</p>`;
+    else {
+      const items = myOrders.filter(o => o.status !== 'REJECTED' && o.status !== 'CANCELLED').flatMap(o => o.items.map(i => ({ ...i, o })));
+      const valid = items.filter(i => i.status !== 'VOID');
+      const totalQ = valid.reduce((n, i) => n + i.qty, 0), servedQ = valid.reduce((n, i) => n + i.servedQty, 0);
+      const friendly = i => {
+        if (i.o.status === 'PENDING') return ['Chờ xác nhận', '#a16207'];
+        if (i.status === 'VOID') return [i.voidReason === 'Hết món' ? 'Hết món · không tính tiền' : 'Đã huỷ', '#b91c1c'];
+        if (i.status === 'SERVED') return ['Đã lên', '#047857'];
+        if (i.servedQty > 0) return [`Đã lên ${i.servedQty}/${i.qty}`, '#b45309'];
+        if (i.status === 'READY') return ['Sắp mang ra', '#0369a1'];
+        if (i.status === 'COOKING') return ['Đang chuẩn bị', '#c2410c'];
+        return [i.station === 'NONE' ? 'Nhân viên đang lấy' : 'Đang chờ', '#64748b'];
+      };
+      const outs = items.filter(i => i.status === 'VOID' && i.voidReason === 'Hết món');
+      body = `${outs.length ? `<div class="notice n-red">😔 Xin lỗi, <b>${outs.map(i => esc(i.name)).join(', ')}</b> đã hết. Món này không tính tiền.<div style="margin-top:6px"><button class="primary" style="font-size:12px;padding:4px 10px" data-a="gview" data-v="menu">Gọi món khác</button></div></div>` : ''}<div class="progress"><div style="width:${totalQ ? servedQ / totalQ * 100 : 0}%"></div></div>
+        <div style="color:#047857;font-weight:700;font-size:13px;margin-bottom:6px">Đã lên ${servedQ}/${totalQ} phần</div>
+        ${myOrders.map(o => {
+          const head = `<div class="between" style="margin-top:12px"><b>Đơn ${o.code} <span class="muted" style="font-weight:400;font-size:12px">· ${ago(o.createdAt)} trước</span></b>${o.status === 'PENDING' ? `<button class="danger" style="font-size:12px;padding:2px 8px" data-a="gcancel" data-id="${o.id}">Huỷ đơn</button>` : ''}</div>`;
+          if (o.status === 'REJECTED') return head + `<div class="notice n-red">Đơn bị từ chối: ${esc(o.rejectReason)}</div>`;
+          if (o.status === 'CANCELLED') return head + `<div class="notice n-red">Bạn đã huỷ đơn này.</div>`;
+          const pendNote = o.status === 'PENDING' ? `<div class="notice n-yellow">${S.settings.requirePin ? 'Đơn đã gửi, đang chờ nhân viên duyệt.' : 'Đơn đã gửi, nhân viên sẽ ra bàn xác nhận với bạn trong giây lát.'}</div>` : '';
+          return head + pendNote + o.items.map(i => { const [l, c] = friendly({ ...i, o }); return `<div class="gl"><span style="${i.status === 'VOID' ? 'text-decoration:line-through;color:#94a3b8' : ''}">${i.emoji} ${esc(i.name)} ${i.qty > 1 ? '×' + i.qty : ''}</span><b style="color:${c};font-size:12.5px">${l}</b></div>`; }).join('');
+        }).join('')}`;
+    }
+  }
+  const foot = G.view === 'menu' && cartQty
+    ? `<div class="cartbar" data-a="gview" data-v="cart"><span>🛒 ${cartQty} món · ${money(cartSum)}</span><span>Xem giỏ →</span></div>`
+    : G.view === 'orders' && sess ? `<div class="ph-foot"><button data-a="greq" data-v="CALL">🙋 Gọi nhân viên</button><button data-a="greq" data-v="BILL">🧾 Thanh toán</button></div>` : '';
+  return `
+  <div class="guest-wrap">
+    <div>
+      <div class="hint"><b>Góc nhìn Khách.</b> Chọn bàn để giả lập quét QR → thêm món → <b>Đặt món</b> → sang tab <b>Nhân viên</b> để xác nhận → tab <b>Bếp</b> nấu → quay lại tab <b>Món đã gọi</b> xem trạng thái.</div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:6px">📷 Giả lập quét QR</div>
+        <select data-c="gtable" style="width:100%">${opts}</select>
+        <div class="muted" style="font-size:12.5px;margin-top:8px">
+          Trạng thái bàn: <b>${sess ? (sess.status === 'BILL_REQUESTED' ? 'Đang yêu cầu thanh toán' : 'Đang có khách') : 'Trống'}</b><br>
+          Cài đặt quán: PIN bàn <b>${S.settings.requirePin ? 'BẬT' : 'TẮT'}</b> · Khu pha chế riêng <b>${S.settings.hasBar ? 'CÓ' : 'KHÔNG'}</b> <span>(đổi ở tab Chủ quán → Cài đặt)</span>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;font-size:13px">
+        <b>Thử các tình huống</b>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li>Gọi đủ loại: Thịt quay (bếp), Sinh tố bơ (pha chế), Nước lọc & Khăn ướt (lấy tại quầy).</li>
+          <li>Huỷ đơn khi còn “Chờ xác nhận”.</li>
+          <li>Ở tab Nhân viên bấm <b>Hết món</b> trên một món khi duyệt → khách thấy thông báo món đã hết, không tính tiền.</li>
+          <li>Bật PIN ở tab Chủ quán → khách phải nhập PIN mới đặt được.</li>
+          <li>Ngồi Bàn 3 nhưng một người quét QR Bàn 4 → hai bàn tính riêng, nhân viên gộp hoá đơn khi thanh toán.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="ph-head"><div class="shop">${esc(S.settings.storeName)}</div>${S.settings.storeAddress ? `<div class="muted" style="font-size:11.5px">${esc(S.settings.storeAddress)}</div>` : ''}<div class="muted">📍 ${esc(tLabel(t))} <span class="tag" style="background:#f1f5f9">${esc(t.code)}</span></div></div>
+      <div class="ph-tabs"><button data-a="gview" data-v="menu" class="${G.view !== 'orders' ? 'on' : ''}">Thực đơn</button><button data-a="gview" data-v="orders" class="${G.view === 'orders' ? 'on' : ''}">Món đã gọi${myOrders.length ? ` (${myOrders.length})` : ''}</button></div>
+      <div class="ph-body" data-scroll="ph-${G.view}">${body}</div>
+      ${foot}
+    </div>
+  </div>`;
+}
+
+/* ---------- STAFF ---------- */
+function tableState(t) {
+  const s = activeSession(t.id);
+  if (!s) return { cls: '', txt: 'Trống' };
+  const ords = ordersOf(s.id), items = liveItems(s.id);
+  const rem = items.filter(i => i.status !== 'SERVED' && i.status !== 'VOID').length;
+  if (ords.some(o => o.status === 'PENDING')) return { cls: 'pending', txt: '⏳ Đơn chờ duyệt', rem };
+  if (s.status === 'BILL_REQUESTED') return { cls: 'bill', txt: '🧾 Yêu cầu tính tiền', rem };
+  if (items.some(i => i.status === 'READY')) return { cls: 'ready', txt: '🔔 Có món chờ bưng', rem };
+  return { cls: 'busy', txt: 'Có khách', rem };
+}
+function vStaff() {
+  const U = S.ui;
+  const areaTabs = [`<button data-a="sarea" data-v="all" class="${U.staffArea === 'all' ? 'on' : ''}">Tất cả</button>`,
+    ...S.areas.map(a => { const n = S.orders.filter(o => o.status === 'PENDING' && sessTable(sessionOf(o.sessionId)).areaId === a.id).length; return `<button data-a="sarea" data-v="${a.id}" class="${U.staffArea === a.id ? 'on' : ''}">${esc(a.name)}${n ? ` (${n})` : ''}</button>`; })].join('');
+  const areas = U.staffArea === 'all' ? S.areas : S.areas.filter(a => a.id === U.staffArea);
+  const map = areas.map(a => `<div class="area-h">${esc(a.name)} · ${S.tables.filter(t => t.areaId === a.id).length} bàn</div>
+    <div class="tiles">${S.tables.filter(t => t.areaId === a.id).map(t => { const st = tableState(t); return `
+      <button class="tile ${st.cls} ${U.staffTable === t.id ? 'sel' : ''}" data-a="stable" data-id="${t.id}">
+        ${st.rem ? `<span class="rem">còn ${st.rem} món</span>` : ''}
+        <div class="t">${esc(t.name)}</div><div class="c">${esc(t.code)}</div><div class="s">${st.txt}</div></button>`; }).join('')}</div>`).join('');
+  const pc = pendingCount(), rc = reqCount();
+  let panel = '';
+  if (U.staffPanel === 'pending') {
+    const list = S.orders.filter(o => o.status === 'PENDING');
+    panel = list.length ? list.map(o => { const t = sessTable(sessionOf(o.sessionId)); const hasNone = o.items.some(i => i.station === 'NONE'); return `
+      <div class="ord pend">
+        <div class="between"><b>${esc(tLabel(t))} <span class="muted" style="font-weight:400">· ${o.code}</span></b><span class="muted">${ago(o.createdAt)} trước</span></div>
+        ${!S.settings.requirePin ? `<div class="notice n-yellow" style="margin:6px 0">🚶 Ra bàn xác nhận với khách đã đặt đủ món chưa</div>` : ''}
+        ${o.items.map(i => { const out = U.oos.includes(i.id); return `<div class="il" style="${out ? 'background:#fef2f2;border-radius:6px;padding-left:6px' : ''}"><span style="flex:1;${out ? 'text-decoration:line-through;color:#b91c1c' : ''}">${i.emoji} ${esc(i.name)} <b>×${i.qty}</b></span>${out ? '<span class="tag s-VOID">Hết món</span>' : `<span class="tag st-${i.station}">${STATION[i.station]}</span>`}<button style="padding:1px 8px;font-size:11.5px;${out ? '' : 'color:#b91c1c'}" data-a="oos" data-id="${i.id}">${out ? '↩ Còn' : 'Hết món'}</button></div>`; }).join('')}
+        ${o.items.some(i => U.oos.includes(i.id)) ? `<div class="notice n-red" style="margin:6px 0">${o.items.every(i => U.oos.includes(i.id)) ? 'Tất cả món đều hết → đơn sẽ bị từ chối với lý do “Hết món”.' : `${o.items.filter(i => U.oos.includes(i.id)).length} món hết sẽ bị huỷ (không tính tiền), khách nhận thông báo ngay; các món còn lại vẫn gửi bếp.`}<label class="row" style="margin-top:6px;font-size:12px;color:#7f1d1d"><input type="checkbox" data-a="oosmenu" ${U.oosMenu ? 'checked' : ''}> Đồng thời báo “Hết món” trên thực đơn</label></div>` : ''}
+        ${hasNone ? `<label class="row" style="font-size:12.5px;margin:8px 0"><input type="checkbox" id="pre-${o.id}"> Đã mang ra luôn các món lấy tại quầy</label>` : ''}
+        <div class="row" style="margin-top:8px">
+          <button class="green" style="flex:1" data-a="confirm" data-id="${o.id}">${o.items.every(i => U.oos.includes(i.id)) ? 'Từ chối – hết món' : `✓ ${S.settings.requirePin ? 'Xác nhận' : 'Đã xác nhận tại bàn'}`}</button>
+          <select id="rr-${o.id}" style="font-size:12px;max-width:130px"><option>Hết món</option><option>Không có khách tại bàn</option><option>Khách đổi ý</option></select>
+          <button class="danger" data-a="reject" data-id="${o.id}">Từ chối</button>
+        </div>
+      </div>`; }).join('') : '<p class="muted">Không có đơn chờ duyệt.</p>';
+  } else if (U.staffPanel === 'req') {
+    const list = S.requests.filter(r => !r.done);
+    panel = list.length ? list.map(r => { const t = sessTable(sessionOf(r.sessionId)); return `<div class="ord"><div class="between"><b>${r.type === 'BILL' ? '🧾 Yêu cầu thanh toán' : r.type === 'OOS' ? `❌ Bếp báo hết: ${esc(r.text)}` : '🙋 Gọi nhân viên'}</b><span class="muted">${ago(r.at)} trước</span></div><div>${esc(tLabel(t))}</div><div class="row" style="margin-top:8px">${r.type === 'BILL' ? `<button class="primary" data-a="gobill" data-id="${t.id}">Mở hoá đơn</button>` : ''}<button data-a="reqdone" data-id="${r.id}">Đã xử lý</button></div></div>`; }).join('') : '<p class="muted">Không có yêu cầu.</p>';
+  } else if (U.staffPanel === 'table') panel = staffTablePanel();
+  else if (U.staffPanel === 'bill') panel = staffBillPanel();
+  return `
+  <div class="hint"><b>Góc nhìn Nhân viên (tablet).</b> Duyệt đơn ở “Đơn chờ” (món nào hết thì bấm <b>Hết món</b> ngay trên món đó trước khi xác nhận), chọn một bàn để xem checklist món và tích món đã lên, tính tiền / gộp hoá đơn nhiều bàn. Thẻ bàn viền xanh đậm = có món bếp đã xong chờ bưng.</div>
+  <div class="staff-wrap">
+    <div class="card"><div class="between"><b style="font-size:16px">Sơ đồ bàn</b><span class="muted" style="font-size:12px">Chạm vào bàn để xem chi tiết</span></div>
+      <div class="tabsline" style="margin-top:10px">${areaTabs}</div>${map}</div>
+    <div class="panel">
+      <div class="ptabs">
+        <button data-a="spanel" data-v="pending" class="${U.staffPanel === 'pending' ? 'on' : ''}">Đơn chờ${pc ? ` (${pc})` : ''}</button>
+        <button data-a="spanel" data-v="req" class="${U.staffPanel === 'req' ? 'on' : ''}">Yêu cầu${rc ? ` (${rc})` : ''}</button>
+        <button data-a="spanel" data-v="table" class="${U.staffPanel === 'table' || U.staffPanel === 'bill' ? 'on' : ''}">Bàn đang chọn</button>
+      </div>
+      <div class="card" data-scroll="staff-${U.staffPanel}-${U.staffTable || ''}" style="max-height:calc(100vh - 170px);overflow:auto">${panel}</div>
+    </div>
+  </div>`;
+}
+function staffTablePanel() {
+  const U = S.ui; if (!U.staffTable) return '<p class="muted">Chọn một bàn trên sơ đồ.</p>';
+  const t = tableOf(U.staffTable), s = activeSession(t.id);
+  if (!s) return `<b style="font-size:16px">${esc(tLabel(t))}</b> <span class="muted">${esc(t.code)}</span><p class="muted">Bàn trống.</p>
+    <button class="green" data-a="open" data-id="${t.id}">Mở bàn${S.settings.requirePin ? ' & cấp PIN' : ''}</button>
+    <p class="muted" style="font-size:12px">${S.settings.requirePin ? 'Quán đang bật PIN: phải mở bàn khách mới đặt được.' : 'Quán tắt PIN: khách quét QR là tự mở bàn, nút này dùng khi tạo đơn hộ.'}</p>`;
+  const items = liveItems(s.id);
+  const order = { READY: 0, QUEUED: 1, COOKING: 2, SERVED: 3, VOID: 4 };
+  const rank = i => i.status === 'QUEUED' && i.station === 'NONE' ? 0.5 : order[i.status];
+  items.sort((a, b) => rank(a) - rank(b));
+  const valid = items.filter(i => i.status !== 'VOID');
+  const sv = valid.filter(i => i.status === 'SERVED').length;
+  const pend = ordersOf(s.id).filter(o => o.status === 'PENDING').length;
+  return `<div class="between"><div><b style="font-size:16px">${esc(tLabel(t))}</b> <span class="muted">${esc(t.code)}</span></div>${S.settings.requirePin ? `<span class="tag" style="background:#eff6ff;color:#1e40af">PIN ${s.pin}</span>` : ''}</div>
+    <div class="muted" style="font-size:12.5px;margin-bottom:8px">Mở ${ago(s.openedAt)} trước · đã lên <b style="color:#047857">${sv}/${valid.length}</b> món${pend ? ` · <b style="color:#a16207">${pend} đơn chờ duyệt</b>` : ''}</div>
+    ${items.length ? items.map(i => { const done = i.status === 'SERVED' || i.status === 'VOID'; const cls = done ? 'done' : (i.status === 'READY' ? 'r-READY' : i.station === 'NONE' ? 'r-NONE' : ''); return `
+      <div class="ck ${cls}">
+        <input type="checkbox" ${done ? 'checked disabled' : ''} ${U.sel.includes(i.id) ? 'checked' : ''} data-a="sel" data-id="${i.id}">
+        <div style="flex:1;min-width:0"><div class="nm">${i.emoji} ${esc(i.name)} <span class="muted" style="font-weight:400">×${i.qty}</span></div>
+          <div class="sub">${i.status === 'VOID' ? `<span class="tag s-VOID">${esc(i.voidReason || 'Đã huỷ')}</span>` : done ? `<span class="tag s-SERVED">Đã lên</span>` : i.station === 'NONE' ? '<span class="tag st-NONE">🧺 Lấy tại quầy</span>' : `<span class="tag s-${i.status}">${ST_LABEL[i.status]}</span> <span class="tag st-${i.station}">${STATION[i.station]}</span>`}
+          ${i.qty > 1 && !done ? ` <span class="muted">đã lên ${i.servedQty}/${i.qty}</span>` : ''}</div></div>
+        ${i.qty > 1 && !done ? `<button style="padding:2px 8px;font-size:12px" data-a="plus1" data-id="${i.id}">+1 đã lên</button>` : ''}
+        ${!done ? `<button class="ghost danger" title="Huỷ món" style="padding:2px 6px" data-a="void" data-id="${i.id}">✕</button>` : ''}
+      </div>`; }).join('') : '<p class="muted">Chưa có món đã xác nhận.</p>'}
+    <button class="green" style="width:100%;margin-top:6px;padding:10px" data-a="serve" ${U.sel.length ? '' : 'disabled'}>✓ Đánh dấu đã lên (${U.sel.length})</button>
+    <button class="primary" style="width:100%;margin-top:8px;padding:10px" data-a="gobill" data-id="${t.id}">🧾 Tính tiền</button>`;
+}
+function staffBillPanel() {
+  const U = S.ui, t = tableOf(U.staffTable), s = activeSession(t.id);
+  if (!s) { U.staffPanel = 'table'; return staffTablePanel(); }
+  const others = S.sessions.filter(x => x.status !== 'CLOSED' && x.id !== s.id);
+  const sids = [s.id, ...U.billExtra.filter(id => others.some(o => o.id === id))];
+  let total = 0, unserved = 0;
+  const blocks = sids.map(sid => { const tt = sessTable(sessionOf(sid)); const its = liveItems(sid).filter(i => i.status !== 'VOID');
+    unserved += its.filter(i => i.status !== 'SERVED').length + ordersOf(sid).filter(o => o.status === 'PENDING').length;
+    const sum = its.reduce((n, i) => n + i.price * i.qty, 0); total += sum;
+    return `<div style="margin-top:10px"><div class="between"><b>${esc(tLabel(tt))}</b><span>${money(sum)}</span></div>${its.map(i => `<div class="il"><span style="flex:1">${esc(i.name)} ×${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join('')}</div>`; }).join('');
+  return `<div class="muted" style="font-size:12px;text-align:center">${esc(S.settings.storeName)}${S.settings.storeAddress ? ' · ' + esc(S.settings.storeAddress) : ''}</div>
+    <div class="between"><b style="font-size:16px">Hoá đơn – ${esc(tLabel(t))}</b><button class="ghost" data-a="spanel" data-v="table">← Quay lại</button></div>
+    <div class="notice n-blue" style="margin-top:8px"><b>Gộp hoá đơn</b> với bàn khác (khách ngồi ghép):<div style="margin-top:6px">${others.length ? others.map(o => `<label class="chipt"><input type="checkbox" data-a="bextra" data-id="${o.id}" ${U.billExtra.includes(o.id) ? 'checked' : ''}> ${esc(tLabel(sessTable(o)))}</label>`).join('') : '<span class="muted">Không có bàn khác đang mở.</span>'}</div></div>
+    ${blocks}
+    <div class="between" style="font-size:18px;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink)"><b>Tổng cộng</b><b>${money(total)}</b></div>
+    ${unserved ? `<div class="notice n-yellow">⚠️ Còn ${unserved} món / đơn chưa lên hoặc chưa duyệt. Hãy huỷ món hoặc chờ trước khi thu tiền.</div>` : ''}
+    <div class="row" style="margin-top:10px"><span>Thanh toán:</span><select data-c="pay">${['Tiền mặt', 'Chuyển khoản', 'Thẻ'].map(m => `<option ${U.payMethod === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+    <button class="green" style="width:100%;margin-top:10px;padding:10px" data-a="pay" ${total ? '' : 'disabled'}>Xác nhận đã thu ${money(total)}${sids.length > 1 ? ` (${sids.length} bàn)` : ''}</button>`;
+}
+
+/* ---------- KITCHEN ---------- */
+function vKitchen() {
+  if (!S.settings.hasBar && S.ui.kitchenStation === 'BAR') S.ui.kitchenStation = 'KITCHEN';
+  const st = S.ui.kitchenStation;
+  const cards = S.orders.filter(o => o.status === 'CONFIRMED' || o.status === 'COMPLETED').map(o => ({ o, its: o.items.filter(i => i.station === st && i.status !== 'VOID') }))
+    .filter(c => c.its.length && c.its.some(i => i.status !== 'SERVED'));
+  const colOf = c => c.its.every(i => i.status === 'READY' || i.status === 'SERVED') ? 2 : c.its.some(i => i.status === 'COOKING' || i.status === 'READY') ? 1 : 0;
+  const cols = [[], [], []]; cards.forEach(c => cols[colOf(c)].push(c));
+  const card = c => { const t = sessTable(sessionOf(c.o.sessionId)); const mins = Math.floor((Date.now() - (c.o.confirmedAt || c.o.createdAt)) / MIN); return `
+    <div class="kc ${mins >= 15 && colOf(c) < 2 ? 'late' : ''}">
+      <div class="kh"><div><div class="code">${esc(t.code)}</div><div class="area">${esc(tLabel(t))} · ${c.o.code}</div></div><div class="time" style="color:${mins >= 15 ? '#f87171' : '#e5e7eb'}">⏱ ${mins}'</div></div>
+      ${c.its.map(i => `<div style="display:flex;gap:6px;align-items:stretch"><button class="ki ${i.status}" data-a="kitem" data-id="${i.id}" ${i.status === 'SERVED' ? 'disabled' : ''}><span><span class="q">${i.qty}×</span> ${esc(i.name)}</span><span style="font-size:11.5px">${i.status === 'SERVED' ? 'Đã bưng' : ST_LABEL[i.status]}${i.status === 'QUEUED' ? ' → chạm để làm' : i.status === 'COOKING' ? ' → chạm khi xong' : ''}</span></button>${i.status === 'QUEUED' ? `<button title="Báo hết món" data-a="kvoid" data-id="${i.id}" style="background:#7f1d1d;color:#fecaca;border-color:#b91c1c;margin-bottom:6px;font-size:11.5px;padding:0 8px">Hết</button>` : ''}</div>`).join('')}
+      ${colOf(c) < 2 ? `<button class="all" data-a="kall" data-id="${c.o.id}">✓ Xong cả đơn</button>` : '<div style="font-size:12px;color:#86efac">Chờ nhân viên bưng ra…</div>'}
+    </div>`; };
+  const stMenu = S.menu.filter(m => stationOf(m) === st);
+  return `
+  <div class="hint"><b>Góc nhìn Bếp${S.settings.hasBar ? ' / Pha chế' : ''} (KDS – màn hình hiển thị món).</b> Chỉ thấy món cần chế biến của trạm mình; nước lọc, khăn ướt… không hiện ở đây. Chạm vào món: Chờ làm → Đang làm → Xong. Nút <b>Hết</b> để báo món không làm được. ${S.settings.hasBar ? 'Chuyển giữa màn <b>Bếp</b> và <b>Pha chế</b> ở trên.' : 'Quán không có khu pha chế riêng nên đồ uống pha chế cũng vào bếp.'}</div>
+  <div class="kds">
+    <div class="head">
+      <button data-a="kst" data-v="KITCHEN" class="${st === 'KITCHEN' ? 'on' : ''}">🍳 Bếp</button>
+      ${S.settings.hasBar ? `<button data-a="kst" data-v="BAR" class="bar ${st === 'BAR' ? 'on' : ''}">🥤 Pha chế</button>` : ''}
+      <span style="color:#9ca3af;font-size:13px;margin-left:8px">${cards.length} đơn đang xử lý</span>
+    </div>
+    <div class="cols">
+      ${['Chờ làm', 'Đang làm', 'Xong – chờ bưng'].map((h, k) => `<div class="col"><h3>${h} (${cols[k].length})</h3>${cols[k].map(card).join('') || '<div style="color:#4b5563;font-size:13px">—</div>'}</div>`).join('')}
+    </div>
+    <div class="soldout"><div style="font-size:12px;color:#9ca3af;margin-bottom:6px">BÁO HẾT MÓN (chạm để bật/tắt – khách thấy “Hết món” ngay)</div>
+      ${stMenu.map(m => `<button data-a="avail" data-id="${m.id}" class="${m.available ? '' : 'off'}">${m.emoji} ${esc(m.name)}</button>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- OWNER ---------- */
+function vOwner() {
+  const tab = S.ui.ownerTab;
+  const nav = [['dash', '📊 Tổng quan'], ['menu', '🍽️ Thực đơn'], ['types', '🏷️ Loại món & nơi xử lý'], ['areas', '🗺️ Khu vực & bàn'], ['settings', '⚙️ Cài đặt quán'], ['devices', '💡 Thiết bị (GĐ 4)']]
+    .map(([k, l]) => `<button data-a="otab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('');
+  let body = '';
+  if (tab === 'dash') {
+    const rev = S.bills.reduce((n, b) => n + b.total, 0);
+    const openS = S.sessions.filter(s => s.status !== 'CLOSED').length;
+    const cnt = {}; S.orders.filter(o => o.status === 'CONFIRMED' || o.status === 'COMPLETED').forEach(o => o.items.forEach(i => { if (i.status !== 'VOID') cnt[i.name] = (cnt[i.name] || 0) + i.qty; }));
+    S.bills.forEach(b => (b.items || []).forEach(i => cnt[i.name] = (cnt[i.name] || 0) + i.qty));
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6); const mx = top[0] ? top[0][1] : 1;
+    body = `<div class="kpis">
+      <div class="card kpi"><div class="v">${money(rev)}</div><div class="l">Doanh thu hôm nay (${S.bills.length} hoá đơn)</div></div>
+      <div class="card kpi"><div class="v">${openS}/${S.tables.length}</div><div class="l">Bàn đang có khách</div></div>
+      <div class="card kpi"><div class="v">${pendingCount()}</div><div class="l">Đơn chờ duyệt</div></div>
+      <div class="card kpi"><div class="v">${S.orders.filter(o => o.status === 'REJECTED').length}</div><div class="l">Đơn bị từ chối</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card"><b>Món bán chạy</b>${top.length ? '' : '<p class="muted">Chưa có dữ liệu – hãy đặt món ở tab Khách.</p>'}${top.map(([n, q]) => `<div style="margin-top:8px;font-size:13px"><div class="between"><span>${esc(n)}</span><b>${q}</b></div><div class="progress" style="height:8px"><div style="width:${q / mx * 100}%;background:#7c3aed"></div></div></div>`).join('')}</div>
+      <div class="card"><b>Hoá đơn gần đây</b><table style="margin-top:6px"><tr><th>Giờ</th><th>Bàn</th><th>PTTT</th><th>Tổng</th></tr>${S.bills.length ? '' : '<tr><td colspan="4" class="muted">Chưa có hoá đơn.</td></tr>'}${S.bills.slice().reverse().map(b => `<tr><td>${new Date(b.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</td><td>${b.tables.join(' + ')}</td><td>${b.method}</td><td><b>${money(b.total)}</b></td></tr>`).join('')}</table></div></div>`;
+  } else if (tab === 'menu') {
+    const stOpt = (m) => [['', 'Theo loại món'], ['KITCHEN', 'Qua bếp'], ...(S.settings.hasBar ? [['BAR', 'Qua pha chế']] : []), ['NONE', 'Lấy tại quầy']]
+      .map(([v, l]) => `<option value="${v}" ${(m.override || '') === v ? 'selected' : ''}>${l}</option>`).join('');
+    body = `<div class="card"><div class="between"><b style="font-size:16px">Thực đơn (${S.menu.length} món)</b><span class="muted" style="font-size:12px">Nơi xử lý thực tế = cấu hình riêng → loại món → (Pha chế mà không có khu pha chế ⇒ Bếp)</span></div>
+      <table style="margin-top:8px"><tr><th></th><th>Món</th><th>Giá</th><th>Danh mục</th><th>Loại món</th><th>Nơi xử lý riêng</th><th>Thực tế</th><th>Còn món</th></tr>
+      ${S.menu.map(m => `<tr><td style="font-size:22px">${m.emoji}</td><td><b>${esc(m.name)}</b></td><td>${money(m.price)}</td><td>${esc(m.cat)}</td>
+        <td><select data-c="mtype" data-id="${m.id}">${S.types.map(t => `<option value="${t.id}" ${t.id === m.typeId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></td>
+        <td><select data-c="movr" data-id="${m.id}">${stOpt(m)}</select></td>
+        <td><span class="tag st-${stationOf(m)}">${STATION[stationOf(m)]}</span></td>
+        <td><input type="checkbox" data-a="avail" data-id="${m.id}" ${m.available ? 'checked' : ''}></td></tr>`).join('')}</table>
+      <div class="form"><b style="width:100%">+ Thêm món</b>
+        <label>Tên món<input id="nm-name" placeholder="VD: Mực chiên giòn"></label>
+        <label>Giá<input id="nm-price" type="number" placeholder="85000" style="width:110px"></label>
+        <label>Danh mục<select id="nm-cat">${S.categories.map(c => `<option>${c}</option>`).join('')}</select></label>
+        <label>Loại món<select id="nm-type">${S.types.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
+        <label>Nơi xử lý riêng<select id="nm-ovr">${stOpt({ override: '' })}</select></label>
+        <button class="primary" data-a="addmenu">Thêm</button></div></div>`;
+  } else if (tab === 'types') {
+    body = `<div class="card"><b style="font-size:16px">Loại món & nơi xử lý mặc định</b>
+      <table style="margin-top:8px"><tr><th>Loại món</th><th>Nơi xử lý</th><th>Khi không có khu pha chế</th><th>Số món</th></tr>
+      ${S.types.map(t => `<tr><td><b>${esc(t.name)}</b></td><td><select data-c="tstation" data-id="${t.id}">${[['KITCHEN', '🍳 Bếp'], ['BAR', '🥤 Pha chế'], ['NONE', '🧺 Lấy tại quầy']].map(([v, l]) => `<option value="${v}" ${t.station === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+        <td>${t.station === 'BAR' ? '<span class="tag st-KITCHEN">🍳 Bếp (tự chuyển)</span>' : `<span class="tag st-${t.station}">${STATION[t.station]}</span>`}</td><td>${S.menu.filter(m => m.typeId === t.id).length}</td></tr>`).join('')}</table>
+      <div class="form"><label>Tên loại mới<input id="nt-name" placeholder="VD: Đồ nướng"></label><label>Nơi xử lý<select id="nt-st"><option value="KITCHEN">🍳 Bếp</option><option value="BAR">🥤 Pha chế</option><option value="NONE">🧺 Lấy tại quầy</option></select></label><button class="primary" data-a="addtype">Thêm loại</button></div></div>`;
+  } else if (tab === 'areas') {
+    body = `<div class="card"><div class="between"><b style="font-size:16px">Khu vực & bàn</b><span class="muted" style="font-size:12px">${S.areas.length} khu · ${S.tables.length} bàn</span></div>
+      ${S.areas.map(a => { const ts = S.tables.filter(t => t.areaId === a.id); return `<div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+        <div class="between"><b>▾ ${esc(a.name)} <span class="muted" style="font-weight:400">${esc(a.short)} · ${ts.length} bàn</span></b>
+        <span class="row"><input id="add-${a.id}" type="number" min="1" value="1" style="width:60px"><button data-a="addtables" data-id="${a.id}">+ Thêm bàn</button></span></div>
+        <div style="margin-top:8px">${ts.map(t => `<span class="chipt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.code)}</span></span>`).join('')}</div></div>`; }).join('')}
+      <div class="form"><b style="width:100%">+ Thêm khu vực</b>
+        <label>Tên khu vực *<input id="na-name" placeholder="VD: Tầng 2" data-c="naname"></label>
+        <label>Mã viết tắt<input id="na-short" placeholder="T2" style="width:90px"></label>
+        <label>Số lượng bàn cần tạo *<input id="na-count" type="number" min="1" value="8" style="width:90px"></label>
+        <button class="primary" data-a="addarea">Tạo khu vực</button>
+        <div class="muted" style="width:100%;font-size:12px">Nhập 8 → sinh Bàn 1 → Bàn 8, mã {mã khu}-01 … -08 và mã QR cho từng bàn.</div></div></div>`;
+  } else if (tab === 'settings') {
+    body = `<div class="card"><b style="font-size:16px">Cài đặt quán</b>
+      <div class="form" style="margin:10px 0 14px;background:#fff;border:1px solid var(--line)">
+        <b style="width:100%">Thông tin quán</b>
+        <label style="flex:1;min-width:220px">Tên quán *<input id="st-name" value="${esc(S.settings.storeName)}" maxlength="60" placeholder="VD: Quán Bà Tư"></label>
+        <label style="flex:2;min-width:260px">Địa chỉ (in trên hoá đơn, không bắt buộc)<input id="st-addr" value="${esc(S.settings.storeAddress)}" maxlength="120" placeholder="VD: 12 Lê Lợi, Q.1"></label>
+        <button class="primary" data-a="savestore">Lưu</button>
+        <div class="muted" style="width:100%;font-size:12px">Tên quán hiện ở đầu trang thực đơn của khách, trên hoá đơn và trên tem QR in cho từng bàn.</div>
+      </div><div>
+      <label class="switch"><input type="checkbox" data-a="set" data-k="requirePin" ${S.settings.requirePin ? 'checked' : ''}><div><b>Yêu cầu khách nhập mã PIN bàn</b><div class="muted" style="font-size:13px">Bật: nhân viên mở bàn → hệ thống cấp PIN 4 số → khách nhập PIN mới đặt được món (hợp quán đông nhân viên).<br>Tắt: khách quét QR là đặt được, nhân viên ra tận bàn xác nhận đơn (hợp quán ít nhân viên).</div></div></label>
+      <label class="switch"><input type="checkbox" data-a="set" data-k="hasBar" ${S.settings.hasBar ? 'checked' : ''}><div><b>Quán có khu vực pha chế riêng</b><div class="muted" style="font-size:13px">Bật: các đồ uống cần pha chế được chuyển qua <b>khu vực pha chế</b> để xử lý (màn hình riêng).<br>Tắt: mọi món cần chế biến vào <b>nhà bếp</b>, trừ nước lọc, coca, bia, rượu… (lấy tại quầy). Khi thêm món vẫn chỉnh riêng được qua bếp / qua pha chế / lấy tại quầy.</div></div></label>
+      </div><p class="muted" style="font-size:12px">Đổi cài đặt chỉ áp dụng cho đơn mới; món đã gửi đi giữ nguyên nơi xử lý.</p></div>`;
+  } else {
+    body = `<div class="card"><b style="font-size:16px">Thiết bị tại bàn – giai đoạn 4</b><p class="muted">Mỗi bàn là một “room” để điều khiển công tắc, quạt, điều hoà qua MQTT. Quyền điều khiển của khách đang <b>tắt</b>. Xem mục 15 của tài liệu.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;opacity:.6">${['💡 Đèn trần · T1-01', '🌀 Quạt · T1-01', '❄️ Điều hoà · Tầng 1'].map(d => `<div class="card" style="text-align:center">${d}<div class="muted" style="font-size:12px">Sắp có</div></div>`).join('')}</div></div>`;
+  }
+  return `<div class="hint"><b>Góc nhìn Chủ quán (web quản trị).</b> Thử: thêm khu vực “Tầng 2” với 5 bàn; tắt “khu pha chế riêng” rồi xem Sinh tố bơ chuyển sang màn Bếp; đổi “Trà đá” sang Qua pha chế; bật PIN rồi đặt món ở tab Khách.</div>
+    <div class="owner-wrap"><div class="onav card">${nav}</div><div>${body}</div></div>`;
+}
+
+/* ================= ACTIONS ================= */
+function act(a, d, el) {
+  const U = S.ui, G = S.guest;
+  switch (a) {
+    case 'reset': seed(); toast('Đã đặt lại dữ liệu demo'); break;
+    case 'role': U.role = d.role; break;
+    /* guest */
+    case 'gcat': G.cat = d.v; { const b = document.querySelector('.ph-body'); if (b) b.scrollTop = 0; } break;
+    case 'gqclear': G.q = ''; break;
+    case 'cartdel': { const m = menuOf(d.id); G.cart = G.cart.filter(x => x.menuId !== d.id); if (!G.cart.length) G.view = 'menu'; toast('Đã xoá ' + m.name + ' khỏi giỏ'); break; }
+    case 'gview': G.view = d.v; break;
+    case 'cart': {
+      const m = menuOf(d.id); if (!m.available) return;
+      let c = G.cart.find(x => x.menuId === d.id);
+      if (!c) { c = { menuId: d.id, qty: 0 }; G.cart.push(c); }
+      c.qty += +d.d; if (d.min && c.qty < +d.min) c.qty = +d.min; if (c.qty <= 0) G.cart = G.cart.filter(x => x !== c);
+      if (!G.cart.length && G.view === 'cart') G.view = 'menu';
+      break;
+    }
+    case 'pin': {
+      const s = activeSession(G.tableId), v = ($('#pin').value || '').trim();
+      if (s && v === s.pin) { G.pinOk[s.id] = true; toast('PIN đúng, bạn có thể đặt món'); } else { toast('PIN không đúng'); return; }
+      break;
+    }
+    case 'order': {
+      let s = activeSession(G.tableId);
+      if (!s) { if (S.settings.requirePin) return; s = { id: uid('se'), tableId: G.tableId, status: 'OPEN', pin: String(1000 + Math.floor(Math.random() * 9000)), openedAt: Date.now() }; S.sessions.push(s); }
+      const unavailable = G.cart.filter(c => !menuOf(c.menuId).available);
+      if (unavailable.length) { toast('Có món vừa hết, vui lòng bỏ khỏi giỏ'); return; }
+      const n = 100 + S.orders.length + 1;
+      S.orders.push({ id: uid('o'), code: '#' + n, sessionId: s.id, status: 'PENDING', createdAt: Date.now(), source: 'GUEST',
+        items: G.cart.map(c => { const m = menuOf(c.menuId); return { id: uid('it'), menuId: m.id, name: m.name, emoji: m.emoji, price: m.price, qty: c.qty, servedQty: 0, status: 'QUEUED', station: stationOf(m) }; }) });
+      G.cart = []; G.view = 'orders';
+      toast(S.settings.requirePin ? 'Đã gửi đơn, chờ nhân viên duyệt' : 'Đã gửi đơn, nhân viên sẽ ra bàn xác nhận');
+      break;
+    }
+    case 'gcancel': { const o = S.orders.find(x => x.id === d.id); if (o.status === 'PENDING') { o.status = 'CANCELLED'; toast('Đã huỷ đơn'); } break; }
+    case 'greq': {
+      const s = activeSession(G.tableId); if (!s) return;
+      if (S.requests.some(r => !r.done && r.sessionId === s.id && r.type === d.v)) { toast('Đã gửi yêu cầu, vui lòng chờ'); return; }
+      S.requests.push({ id: uid('rq'), sessionId: s.id, type: d.v, at: Date.now(), done: false });
+      if (d.v === 'BILL') s.status = 'BILL_REQUESTED';
+      toast(d.v === 'BILL' ? 'Đã yêu cầu thanh toán' : 'Đã gọi nhân viên'); break;
+    }
+    /* staff */
+    case 'sarea': U.staffArea = d.v; break;
+    case 'stable': U.staffTable = d.id; U.staffPanel = 'table'; U.sel = []; U.billExtra = []; break;
+    case 'spanel': U.staffPanel = d.v; break;
+    case 'confirm': {
+      const o = S.orders.find(x => x.id === d.id); const pre = $('#pre-' + o.id);
+      const outs = o.items.filter(i => U.oos.includes(i.id));
+      outs.forEach(i => { i.status = 'VOID'; i.voidReason = 'Hết món'; if (U.oosMenu) menuOf(i.menuId).available = false; });
+      U.oos = U.oos.filter(id => !o.items.some(i => i.id === id));
+      if (outs.length === o.items.length) { o.status = 'REJECTED'; o.rejectReason = 'Các món bạn gọi đã hết'; toast('Đã từ chối ' + o.code + ' – hết món'); break; }
+      o.status = 'CONFIRMED'; o.confirmedAt = Date.now();
+      if (pre && pre.checked) o.items.forEach(i => { if (i.station === 'NONE' && i.status !== 'VOID') { i.status = 'SERVED'; i.servedQty = i.qty; } });
+      checkComplete(o);
+      const k = o.items.filter(i => i.station === 'KITCHEN' && i.status !== 'VOID').length, b = o.items.filter(i => i.station === 'BAR' && i.status !== 'VOID').length;
+      toast(`Đã xác nhận ${o.code}: ${k} món → bếp${S.settings.hasBar ? `, ${b} món → pha chế` : ''}${outs.length ? `, ${outs.length} món hết đã báo khách` : ''}`); break;
+    }
+    case 'reject': { const o = S.orders.find(x => x.id === d.id); o.status = 'REJECTED'; o.rejectReason = $('#rr-' + o.id).value; toast('Đã từ chối ' + o.code); break; }
+    case 'oos': { const k = U.oos.indexOf(d.id); k >= 0 ? U.oos.splice(k, 1) : U.oos.push(d.id); break; }
+    case 'oosmenu': U.oosMenu = el.checked; break;
+    case 'kvoid': {
+      S.orders.forEach(o => { const i = o.items.find(x => x.id === d.id); if (i) { i.status = 'VOID'; i.voidReason = 'Hết món'; menuOf(i.menuId).available = false; checkComplete(o);
+        S.requests.push({ id: uid('rq'), sessionId: o.sessionId, type: 'OOS', text: i.name, at: Date.now(), done: false }); } });
+      toast('Đã báo hết món – nhân viên và khách được thông báo'); break;
+    }
+    case 'reqdone': S.requests.find(r => r.id === d.id).done = true; break;
+    case 'gobill': U.staffTable = d.id; U.staffPanel = 'bill'; U.billExtra = []; break;
+    case 'open': {
+      const s = { id: uid('se'), tableId: d.id, status: 'OPEN', pin: String(1000 + Math.floor(Math.random() * 9000)), openedAt: Date.now() };
+      S.sessions.push(s); toast(S.settings.requirePin ? `Đã mở bàn – PIN: ${s.pin}` : 'Đã mở bàn'); break;
+    }
+    case 'sel': { const i = U.sel.indexOf(d.id); i >= 0 ? U.sel.splice(i, 1) : U.sel.push(d.id); break; }
+    case 'serve': {
+      const n = U.sel.length;
+      S.orders.forEach(o => { o.items.forEach(i => { if (U.sel.includes(i.id)) { i.status = 'SERVED'; i.servedQty = i.qty; } }); checkComplete(o); });
+      U.sel = []; toast(`Đã đánh dấu ${n} món đã lên`); break;
+    }
+    case 'plus1': {
+      S.orders.forEach(o => { const i = o.items.find(x => x.id === d.id); if (i) { i.servedQty = Math.min(i.qty, i.servedQty + 1); if (i.servedQty === i.qty) i.status = 'SERVED'; checkComplete(o); } });
+      break;
+    }
+    case 'void': {
+      S.orders.forEach(o => { const i = o.items.find(x => x.id === d.id); if (i) { i.status = 'VOID'; i.voidReason = 'Nhân viên huỷ'; checkComplete(o); } });
+      U.sel = U.sel.filter(x => x !== d.id); toast('Đã huỷ món (ghi log)'); break;
+    }
+    case 'bextra': { const i = U.billExtra.indexOf(d.id); i >= 0 ? U.billExtra.splice(i, 1) : U.billExtra.push(d.id); break; }
+    case 'pay': {
+      const s = activeSession(U.staffTable); const others = U.billExtra.filter(id => sessionOf(id) && sessionOf(id).status !== 'CLOSED');
+      const sids = [s.id, ...others]; let total = 0; const items = [];
+      sids.forEach(sid => { liveItems(sid).filter(i => i.status !== 'VOID').forEach(i => { total += i.price * i.qty; items.push({ name: i.name, qty: i.qty }); }); });
+      // món chưa duyệt bị huỷ khi đóng bàn
+      sids.forEach(sid => { ordersOf(sid).forEach(o => { if (o.status === 'PENDING') o.status = 'CANCELLED'; }); const ss = sessionOf(sid); ss.status = 'CLOSED'; ss.closedAt = Date.now(); S.requests.forEach(r => { if (r.sessionId === sid) r.done = true; }); });
+      S.bills.push({ id: uid('b'), sessionIds: sids, tables: sids.map(sid => sessTable(sessionOf(sid)).code), total, method: U.payMethod, at: Date.now(), items });
+      U.staffPanel = 'table'; U.billExtra = []; U.sel = [];
+      toast(`Đã thu ${money(total)} – đóng ${sids.length} bàn`); break;
+    }
+    /* kitchen */
+    case 'kst': U.kitchenStation = d.v; break;
+    case 'kitem': {
+      S.orders.forEach(o => { const i = o.items.find(x => x.id === d.id); if (i) { i.status = i.status === 'QUEUED' ? 'COOKING' : i.status === 'COOKING' ? 'READY' : i.status === 'READY' ? 'COOKING' : i.status; } });
+      break;
+    }
+    case 'kall': { const o = S.orders.find(x => x.id === d.id); o.items.forEach(i => { if (i.station === U.kitchenStation && (i.status === 'QUEUED' || i.status === 'COOKING')) i.status = 'READY'; }); toast(`${o.code}: đã xong, báo nhân viên bưng`); break; }
+    case 'avail': { const m = menuOf(d.id); m.available = !m.available; toast(m.name + (m.available ? ': còn món' : ': đã báo hết món')); break; }
+    /* owner */
+    case 'otab': U.ownerTab = d.v; break;
+    case 'set': S.settings[d.k] = el.checked; toast('Đã lưu cài đặt'); break;
+    case 'savestore': {
+      const name = $('#st-name').value.trim();
+      if (!name) { toast('Tên quán không được để trống'); return; }
+      S.settings.storeName = name; S.settings.storeAddress = $('#st-addr').value.trim();
+      toast('Đã lưu tên quán: ' + name); break;
+    }
+    case 'addmenu': {
+      const name = $('#nm-name').value.trim(), price = +$('#nm-price').value;
+      if (!name || !price) { toast('Nhập tên và giá món'); return; }
+      const typeId = $('#nm-type').value, cat = $('#nm-cat').value;
+      S.menu.push({ id: uid('m'), name, price, cat, typeId, override: $('#nm-ovr').value || null, emoji: { 'Món chính': '🍽️', 'Món chay': '🥗', 'Đồ uống': '🥤', 'Hoa quả': '🍎', 'Khác': '📦' }[cat] || '🍽️', desc: '', available: true });
+      toast('Đã thêm món ' + name); break;
+    }
+    case 'addtype': {
+      const name = $('#nt-name').value.trim(); if (!name) { toast('Nhập tên loại'); return; }
+      S.types.push({ id: uid('ty'), name, station: $('#nt-st').value }); toast('Đã thêm loại ' + name); break;
+    }
+    case 'addarea': {
+      const name = $('#na-name').value.trim(), cnt = +$('#na-count').value; let short = $('#na-short').value.trim().toUpperCase() || suggestShort(name);
+      if (!name || cnt < 1) { toast('Nhập tên khu vực và số bàn'); return; }
+      if (S.areas.some(a => a.name.toLowerCase() === name.toLowerCase())) { toast('Tên khu vực đã tồn tại'); return; }
+      if (S.areas.some(a => a.short === short)) { toast('Mã viết tắt đã tồn tại'); return; }
+      const a = { id: uid('a'), name, short }; S.areas.push(a); addTables(a, cnt);
+      toast(`Đã tạo ${name}: Bàn 1 → Bàn ${cnt}`); break;
+    }
+    case 'addtables': { const a = areaOf(d.id); const n = +$('#add-' + a.id).value; if (n >= 1) { addTables(a, n); toast(`Đã thêm ${n} bàn vào ${a.name}`); } break; }
+    default: return;
+  }
+  render();
+}
+function suggestShort(name) {
+  const base = name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toUpperCase();
+  const m = base.match(/^(\S+)\s*(\d*)/); if (!m) return base.slice(0, 4);
+  return (m[1] === 'TANG' ? 'T' : m[1].slice(0, 4)) + (m[2] || '');
+}
+function addTables(a, n) {
+  const ex = S.tables.filter(t => t.areaId === a.id).length;
+  for (let i = 1; i <= n; i++) { const k = ex + i; S.tables.push({ id: uid('tb'), areaId: a.id, name: 'Bàn ' + k, code: a.short + '-' + String(k).padStart(2, '0') }); }
+}
+function change(c, d, el) {
+  const U = S.ui;
+  switch (c) {
+    case 'gtable': S.guest.tableId = el.value; S.guest.cart = []; S.guest.view = 'menu'; S.guest.q = ''; break;
+    case 'pay': U.payMethod = el.value; return;
+    case 'mtype': menuOf(d.id).typeId = el.value; break;
+    case 'movr': menuOf(d.id).override = el.value || null; break;
+    case 'tstation': typeOf(d.id).station = el.value; break;
+    case 'naname': { const sh = $('#na-short'); if (sh && !sh.dataset.touched) sh.value = suggestShort(el.value); return; }
+    default: return;
+  }
+  render();
+}
+/* Cuộn hàng danh mục bằng con lăn chuột hoặc kéo chuột (trên điện thoại vuốt như bình thường) */
+document.addEventListener('wheel', e => {
+  const c = e.target.closest('.chips'); if (!c || c.scrollWidth <= c.clientWidth) return;
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); }
+}, { passive: false });
+let chipDrag = null, chipDragged = false;
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.chips'); if (!c || e.pointerType !== 'mouse') return;
+  chipDrag = { c, x: e.clientX, left: c.scrollLeft }; chipDragged = false;
+});
+document.addEventListener('pointermove', e => {
+  if (!chipDrag) return; const dx = e.clientX - chipDrag.x;
+  if (Math.abs(dx) > 5) { chipDragged = true; chipDrag.c.scrollLeft = chipDrag.left - dx; chipDrag.c.classList.add('dragging'); }
+});
+document.addEventListener('pointerup', () => { if (chipDrag) chipDrag.c.classList.remove('dragging'); chipDrag = null; });
+document.addEventListener('click', e => {
+  if (chipDragged && e.target.closest('.chips')) { chipDragged = false; e.preventDefault(); e.stopPropagation(); return; }
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.tagName === 'INPUT' && el.type === 'checkbox') return; // handled on change
+  act(el.dataset.a, el.dataset, el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.matches('input[type=checkbox][data-a]')) { act(el.dataset.a, el.dataset, el); return; }
+  if (el.dataset.c) change(el.dataset.c, el.dataset, el);
+});
+document.addEventListener('compositionend', e => { if (e.target.id === 'gq') { S.guest.q = e.target.value; gSearchUpdate(); } });
+document.addEventListener('input', e => {
+  if (e.target.id === 'na-short') e.target.dataset.touched = '1';
+  if (e.target.dataset.c === 'naname') change('naname', e.target.dataset, e.target);
+  if (e.target.id === 'gq') { S.guest.q = e.target.value; if (!e.isComposing) gSearchUpdate(); }
+});
+setInterval(() => { const a = document.activeElement; if (!(a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'))) render(); }, 30000);
+seed(); render();
+</script>
+</body>
+</html>

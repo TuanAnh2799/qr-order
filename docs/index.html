@@ -84,6 +84,7 @@
   <a href="#trang-thai">4. Trạng thái đơn &amp; món</a>
   <a href="#phuc-vu" style="padding-left:22px">4.1 Đánh dấu món đã lên</a>
   <a href="#loai-mon" style="padding-left:22px">4.2 Loại món &amp; nơi xử lý</a>
+  <a href="#het-mon" style="padding-left:22px">4.3 Xử lý món đã hết</a>
   <a href="#usecase">5. Use case theo tác nhân</a>
   <a href="#chuc-nang">6. Yêu cầu chức năng</a>
   <a href="#phi-chuc-nang">7. Yêu cầu phi chức năng</a>
@@ -98,6 +99,7 @@
   <a href="#lo-trinh">14. Lộ trình triển khai</a>
   <a href="#thiet-bi">15. Điều khiển thiết bị (IoT)</a>
   <a href="#cau-hoi">16. Câu hỏi cần chốt</a>
+  <a href="#demo" style="font-weight:700;color:var(--accent)">17. ▶ Giao diện demo</a>
 </nav>
 
 <main>
@@ -105,10 +107,15 @@
   <h1>Phân tích thiết kế yêu cầu<br>Hệ thống gọi món bằng QR tại bàn</h1>
   <p>Khách quét mã QR dán trên bàn → mở web menu → chọn món vào giỏ → đặt món → nhân viên xác nhận → chuyển xuống bếp chế biến → phục vụ. Mở rộng: mỗi bàn là một “room” để điều khiển thiết bị tại bàn (công tắc, quạt, điều hoà) qua MQTT.</p>
   <div class="meta">
-    <span class="pill">Phiên bản: 1.5 (thêm khu vực pha chế riêng)</span>
+    <span class="pill">Phiên bản: 1.9 (thêm link demo)</span>
     <span class="pill">Ngày: 01/12/2026</span>
     <span class="pill">Tác nhân: Khách · Nhân viên · Chủ quán</span>
     <span class="pill">Hệ thống ngoài: Thiết bị IoT (MQTT)</span>
+    <a class="pill" href="#demo" style="background:var(--accent);color:#fff;border-color:var(--accent);text-decoration:none;font-weight:600">▶ Xem giao diện demo</a>
+  </div>
+  <div style="margin-top:14px;font-size:14px;display:grid;gap:4px">
+    <div>🔗 <b>Demo online:</b> <a href="https://tuananh2799.github.io/qr-order/demo.html" target="_blank" rel="noopener">https://tuananh2799.github.io/qr-order/demo.html</a></div>
+    <div>📄 <b>Tài liệu này:</b> <a href="https://tuananh2799.github.io/qr-order/" target="_blank" rel="noopener">https://tuananh2799.github.io/qr-order/</a></div>
   </div>
 </header>
 
@@ -453,6 +460,32 @@
     <li>Khi tạo dòng món trong đơn, lưu lại <code>prep_station</code> (snapshot) để đổi cấu hình sau này không làm sai đơn cũ.</li>
     <li>Món ở Bếp / Pha chế mà nhân viên tự lấy được thì vẫn dùng quy tắc “Tích món chưa READY” ở mục 4.1.</li>
   </ul>
+
+  <h3 id="het-mon">4.3 Xử lý món đã hết khi duyệt đơn</h3>
+  <p>Tình huống: khách gọi 3 món, nhân viên duyệt thì 1 món đã hết. Cần báo riêng món đó, các món còn lại vẫn làm bình thường.</p>
+  <table>
+    <tr><th>Cách</th><th>Ưu</th><th>Nhược</th></tr>
+    <tr><td><b>A. Nhân viên ra tận bàn báo khách</b></td><td>Khách được giải thích trực tiếp, có thể gợi ý món thay thế ngay.</td><td>Tốn công đi lại; quán đông thì chậm; hệ thống không ghi nhận gì, dễ quên huỷ món → bếp vẫn làm, hoá đơn vẫn tính.</td></tr>
+    <tr><td><b>B. Bấm “Hết món” trên món đó trước khi duyệt</b> <span class="tag mvp">Chọn</span></td><td>Nhanh, có ghi nhận: món bị huỷ, không xuống bếp, không tính tiền; khách nhận thông báo ngay trên điện thoại; thực đơn tự báo hết để khách khác không gọi nữa.</td><td>Khách chỉ đọc thông báo, không được giải thích trực tiếp (bù lại bằng nút “Gọi món khác”).</td></tr>
+  </table>
+  <div class="note"><b>Đề xuất: dùng cách B làm mặc định, cách A là bổ sung tuỳ chế độ.</b><br>
+    • <b>Chế độ tắt PIN</b> (nhân viên vốn đã ra bàn xác nhận): nhân viên bấm “Hết món” ngay tại bàn và nói trực tiếp với khách, gợi ý món khác. Không tốn thêm bước nào.<br>
+    • <b>Chế độ bật PIN</b> (nhân viên duyệt trên app): chỉ cần bấm “Hết món”, khách nhận thông báo tự động. Nhân viên chỉ ra bàn khi khách bấm “Gọi nhân viên”.</div>
+  <h3>Cách làm trên màn duyệt đơn</h3>
+  <ol>
+    <li>Mỗi món trong đơn chờ có nút <b>“Hết món”</b>. Bấm vào: món bị gạch đỏ, bấm lại “↩ Còn” để bỏ.</li>
+    <li>Ô <b>“Đồng thời báo ‘Hết món’ trên thực đơn”</b> (mặc định tích) để khách khác không gọi món đó nữa.</li>
+    <li>Bấm <b>Xác nhận</b>: món hết chuyển <code>VOID</code> với lý do “Hết món” (không xuống bếp, không tính tiền); các món còn lại gửi bếp / pha chế như bình thường.</li>
+    <li>Nếu <b>tất cả món</b> đều hết: nút đổi thành <b>“Từ chối – hết món”</b>, đơn bị từ chối với lý do “Các món bạn gọi đã hết”.</li>
+    <li>Món còn nhưng <b>không đủ số lượng</b> (gọi 3, chỉ còn 2): nhân viên sửa số lượng món trước khi xác nhận (FR-N04); khách thấy số lượng mới.</li>
+  </ol>
+  <h3>Khách nhìn thấy gì</h3>
+  <ul>
+    <li>Thông báo ngay đầu màn “Món đã gọi”: <i>“Xin lỗi, Sinh tố bơ đã hết. Món này không tính tiền.”</i> kèm nút <b>“Gọi món khác”</b> quay về thực đơn.</li>
+    <li>Món đó hiện gạch ngang, trạng thái <b>“Hết món · không tính tiền”</b>; thanh tiến độ không tính món này.</li>
+  </ul>
+  <h3>Bếp báo hết sau khi đã xác nhận</h3>
+  <p>Đơn đã xuống bếp nhưng bếp phát hiện hết nguyên liệu: trên màn hình bếp, món đang <code>QUEUED</code> có nút <b>“Hết”</b>. Bấm vào: món chuyển <code>VOID</code> (lý do “Hết món”), thực đơn tự báo hết, <b>nhân viên nhận cảnh báo</b> “Bếp báo hết: Thịt quay – Tầng 1 · Bàn 3” trong mục Yêu cầu, và <b>khách nhận thông báo</b> như trên. Món đang <code>COOKING</code> trở đi thì không báo hết được (đã bắt đầu làm).</p>
 </section>
 
 <!-- 5 -->
@@ -605,6 +638,7 @@
     <tr><td class="id">FR-K05</td><td>Giỏ hàng nổi ở đáy màn hình với tổng số món + tạm tính; giỏ lưu localStorage theo bàn, mất khi phiên bàn đóng.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K06</td><td>Màn xác nhận trước khi gửi; chặn bấm nhiều lần (idempotency key).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K07</td><td>Màn “Món đã gọi” theo dõi trạng thái realtime, có thanh tiến độ “Đã lên x/y món”; nếu đơn bị từ chối hiện lý do.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-K13</td><td>Khi có món bị báo hết: hiện thông báo “Xin lỗi, … đã hết. Món này không tính tiền.” kèm nút “Gọi món khác”; món hiện gạch ngang.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K08</td><td>Nút “Gọi nhân viên” và “Yêu cầu thanh toán” (chống spam: tối đa 1 lần / 60 giây).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-K09</td><td>Giỏ chung cho cả bàn (nhiều điện thoại cùng thấy, đồng bộ realtime).</td><td><span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-K10</td><td>Đa ngôn ngữ Việt/Anh cho khách du lịch.</td><td><span class="tag later">Sau</span></td></tr>
@@ -623,6 +657,7 @@
     <tr><td class="id">FR-N07</td><td>Mở bàn, đóng bàn, chuyển bàn (khách đổi chỗ: chuyển cả phiên sang bàn trống). <b>Không làm chức năng gộp bàn.</b></td><td><span class="tag mvp">MVP</span> chuyển bàn: <span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-N18</td><td><b>Gộp hoá đơn khi thanh toán</b>: khách ngồi ghép nhiều bàn (kê Bàn 2 sang Bàn 1) mà mỗi bàn tự gọi món thì mỗi bàn vẫn là một phiên riêng, món tính riêng theo bàn. Khi thanh toán, nhân viên chọn thêm các bàn cần gộp → một hoá đơn chung (bill liệt kê món theo từng bàn), thanh toán xong thì đóng tất cả các phiên đã gộp. Cho phép tách lại trước khi chốt.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N19</td><td>Món không qua bếp hiện nhãn “Lấy tại quầy” trong checklist ngay khi xác nhận đơn; màn duyệt đơn có ô “Đã mang ra luôn các món lấy tại quầy” để tích <code>SERVED</code> cùng lúc xác nhận.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-N20</td><td>Màn duyệt đơn: nút <b>“Hết món”</b> trên từng món; ô “Đồng thời báo hết trên thực đơn” (mặc định tích); món hết → <code>VOID</code> lý do “Hết món”, không xuống bếp, không tính tiền; tất cả món hết → từ chối đơn (mục 4.3).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N08</td><td>Hoá đơn tạm tính theo phiên; giảm giá (% hoặc số tiền, cần quyền); ghi nhận tiền mặt / chuyển khoản / thẻ; in bill.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N09</td><td>Huỷ món đã xác nhận phải nhập lý do và được ghi log.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-N13</td><td>Checklist món theo phiên bàn: gộp mọi lần gọi, lọc “Chưa lên”, món READY lên đầu (mục 4.1).</td><td><span class="tag mvp">MVP</span></td></tr>
@@ -640,6 +675,7 @@
     <tr><td class="id">FR-B02</td><td>Chạm để chuyển trạng thái món; chạm “Xong cả đơn” cho nhanh.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B03</td><td>Đồng hồ thời gian chờ trên mỗi thẻ, đổi màu khi quá ngưỡng.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B04</td><td>Bật/tắt “hết món” trực tiếp từ <abbr title="KDS (Kitchen Display System) = màn hình hiển thị món cho bếp, thay cho phiếu order giấy">KDS</abbr>.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-B07</td><td>Nút “Hết” trên món đang <code>QUEUED</code>: huỷ món (lý do “Hết món”), tắt món trên thực đơn, gửi cảnh báo cho nhân viên và thông báo cho khách (mục 4.3).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-B05</td><td>In phiếu bếp qua máy in nhiệt (LAN/Bluetooth).</td><td><span class="tag later">Sau</span></td></tr>
     <tr><td class="id">FR-B06</td><td><b>Màn hình quầy pha chế</b> (khi quán bật “Có khu vực pha chế riêng”): cùng giao diện bếp, chỉ nhận món có nơi xử lý Pha chế. Về sau có thể chia thêm trạm (bếp nóng, nướng…).</td><td><span class="tag mvp">MVP</span></td></tr>
   </table>
@@ -650,6 +686,7 @@
     <tr><td class="id">FR-C01</td><td>CRUD danh mục, món, ảnh (nén tự động), giá, nhóm tuỳ chọn; sắp xếp kéo thả; ẩn/hiện. Khi thêm / sửa món bắt buộc chọn <b>loại món</b>.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C10</td><td>Quản lý loại món và nơi xử lý: mặc định Đồ ăn, Đồ chay (Bếp), Đồ uống pha chế (Pha chế, hoặc Bếp nếu quán không có khu pha chế), Nước đóng sẵn, Khác (Lấy tại quầy); thêm loại mới. Khi thêm / sửa món chỉnh riêng được <i>Qua bếp / Qua pha chế / Lấy tại quầy</i> (mục 4.2).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C11</td><td>Cài đặt quán <b>“Có khu vực pha chế riêng”</b> (mặc định tắt). Tắt: món pha chế vào bếp; bật: món pha chế sang màn hình pha chế.</td><td><span class="tag mvp">MVP</span></td></tr>
+    <tr><td class="id">FR-C12</td><td><b>Thông tin quán</b>: chủ quán đặt <b>tên quán</b> (bắt buộc) và địa chỉ (không bắt buộc) trong Cài đặt quán. Tên quán hiển thị ở đầu trang thực đơn của khách, trên hoá đơn và trên tem QR của từng bàn; đổi tên không cần in lại QR (chỉ in lại nếu muốn tem có tên mới).</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C02</td><td>Tạo từng khu vực: nhập tên khu + số lượng bàn → sinh Bàn 1…n; thêm khu mới bằng cách tạo lại; thêm bàn vào khu có sẵn; CRUD khu vực &amp; bàn dạng cây; sinh QR; xuất PDF in hàng loạt (kèm tên khu, tên bàn, mã bàn, logo). Chi tiết mục 9.1.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C03</td><td>Tạo lại (rotate) mã QR cho 1 bàn – mã cũ vô hiệu ngay.</td><td><span class="tag mvp">MVP</span></td></tr>
     <tr><td class="id">FR-C04</td><td>Quản lý nhân viên: tạo, khoá, đặt lại mật khẩu/PIN, vai trò STAFF/KITCHEN/OWNER.</td><td><span class="tag mvp">MVP</span></td></tr>
@@ -754,7 +791,7 @@
   <h2><span class="num">9</span>Mô hình dữ liệu (đề xuất)</h2>
   <table>
     <tr><th>Bảng</th><th>Trường chính</th><th>Ghi chú</th></tr>
-    <tr><td><code>stores</code></td><td>id, name, logo_url, settings (jsonb: vat, service_fee, open_mode, <b>has_bar_station</b>, <b>require_table_pin</b>, pin_length, <b>allow_guest_device_control</b>, staff_can_control_devices, auto_off_on_close, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
+    <tr><td><code>stores</code></td><td>id, name, logo_url, <b>address</b>, settings (jsonb: vat, service_fee, open_mode, <b>has_bar_station</b>, <b>require_table_pin</b>, pin_length, <b>allow_guest_device_control</b>, staff_can_control_devices, auto_off_on_close, …)</td><td>Chừa sẵn cho nhiều chi nhánh.</td></tr>
     <tr><td><code>users</code></td><td>id, store_id, name, username, password_hash, pin_hash, role (OWNER/STAFF/KITCHEN), <b>station</b> (KITCHEN/BAR – với tài khoản bếp), is_active</td><td></td></tr>
     <tr><td><code>areas</code></td><td>id, store_id, name, <b>short_name</b>, sort_order, is_active</td><td>Bãi 1, Sân 1, Tầng 1… Chủ quán tạo khi khởi tạo quán, ít nhất 1 khu (mục 9.1).</td></tr>
     <tr><td><code>tables</code></td><td>id, store_id, area_id, name, <b>code</b>, qr_token (unique), capacity, sort_order, is_active</td><td><code>UNIQUE(area_id, name)</code>, <code>UNIQUE(store_id, code)</code>.</td></tr>
@@ -873,9 +910,9 @@ POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm
   <h3>Kênh realtime (WebSocket / Socket.IO)</h3>
   <table>
     <tr><th>Room</th><th>Sự kiện</th><th>Người nhận</th></tr>
-    <tr><td><code>store:{id}:staff</code></td><td><code>order.created</code>, <code>order.cancelled</code>, <code>service.requested</code>, <code>item.ready</code></td><td>Nhân viên</td></tr>
+    <tr><td><code>store:{id}:staff</code></td><td><code>order.created</code>, <code>order.cancelled</code>, <code>service.requested</code>, <code>item.ready</code>, <code>item.out_of_stock</code> (bếp báo hết)</td><td>Nhân viên</td></tr>
     <tr><td><code>store:{id}:kitchen</code> / <code>store:{id}:bar</code></td><td><code>order.confirmed</code>, <code>item.voided</code>, <code>item.served</code> (ẩn thẻ món nhân viên đã mang ra)</td><td>Bếp</td></tr>
-    <tr><td><code>session:{key}</code></td><td><code>order.confirmed</code>, <code>order.rejected</code>, <code>item.status_changed</code>, <code>item.served</code>, <code>session.closed</code></td><td>Khách tại bàn</td></tr>
+    <tr><td><code>session:{key}</code></td><td><code>order.confirmed</code>, <code>order.rejected</code>, <code>item.status_changed</code>, <code>item.served</code>, <code>item.voided</code> (kèm lý do, ví dụ hết món), <code>session.closed</code></td><td>Khách tại bàn</td></tr>
     <tr><td><code>store:{id}:menu</code></td><td><code>menu.item_availability</code></td><td>Tất cả (cập nhật hết món)</td></tr>
     <tr><td><code>table:{id}</code></td><td><code>device.state</code>, <code>device.online</code>, <code>device.command_failed</code></td><td>Nhân viên / chủ quán đang mở bàn đó (khách khi được mở quyền)</td></tr>
     <tr><td><code>store:{id}:staff</code></td><td><code>device.offline_alert</code>, <code>table.devices_left_on</code></td><td>Nhân viên, chủ quán</td></tr>
@@ -905,7 +942,7 @@ POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm
   <h2><span class="num">12</span>Tình huống ngoại lệ cần xử lý</h2>
   <table>
     <tr><th>Tình huống</th><th>Cách xử lý</th></tr>
-    <tr><td>Món hết trong lúc khách đang chọn</td><td>Realtime làm mờ món; khi gửi đơn server kiểm tra lại, trả lỗi chỉ rõ món hết để khách bỏ khỏi giỏ.</td></tr>
+    <tr><td>Món hết trong lúc khách đang chọn / sau khi đã đặt</td><td>Xem cách xử lý chi tiết ở mục <a href="#het-mon">4.3</a>. Realtime làm mờ món; khi gửi đơn server kiểm tra lại, trả lỗi chỉ rõ món hết để khách bỏ khỏi giỏ.</td></tr>
     <tr><td>Giá thay đổi khi khách đã thêm vào giỏ</td><td>Server tính lại giá, hiển thị thông báo “giá đã cập nhật” trước khi xác nhận.</td></tr>
     <tr><td>Khách bấm “Đặt món” 2 lần / mạng chập chờn</td><td><code>idempotency_key</code> sinh ở client; server trả lại đơn cũ nếu trùng key.</td></tr>
     <tr><td>Nhiều người cùng bàn đặt cùng lúc</td><td>Mỗi người tạo đơn riêng trong cùng phiên; nhân viên thấy gộp theo bàn.</td></tr>
@@ -1204,6 +1241,31 @@ POST /api/public/devices/{id}/control           → { sessionKey, ... }  (kiểm
     <li>Phần điều khiển thiết bị: xem các câu hỏi riêng ở mục 15.9 (dùng broker Hunonic hay riêng, quyền nhân viên, phạm vi mở cho khách).</li>
   </ol>
 </section>
+
+<section id="demo">
+  <h2><span class="num">17</span>Giao diện demo (bấm thử được)</h2>
+  <p>Bản demo mô phỏng toàn bộ luồng, <b>bắt đầu từ trạng thái trống</b> (chỉ có sẵn thực đơn và bàn, chưa có đơn nào), chia riêng 4 góc nhìn dùng chung một bộ dữ liệu: <b>📱 Khách</b> (điện thoại) · <b>🧑‍💼 Nhân viên</b> (tablet) · <b>👨‍🍳 Bếp / Pha chế</b> (màn hình bếp) · <b>👑 Chủ quán</b> (web quản trị). Thao tác ở tab này sẽ thấy kết quả ngay ở tab khác.</p>
+  <div class="grid2" style="margin:12px 0">
+    <div class="card"><h4>Luồng thử nhanh</h4><ol style="font-size:14px">
+      <li><b>Khách</b>: thêm Thịt quay, Sinh tố bơ, Nước lọc, Khăn ướt → Đặt món.</li>
+      <li><b>Nhân viên</b>: tab “Đơn chờ” → thử bấm <b>Hết món</b> trên Sinh tố bơ → tích “Đã mang ra luôn các món lấy tại quầy” → Xác nhận.</li>
+      <li><b>Bếp</b>: Thịt quay ở màn Bếp, Sinh tố bơ ở màn Pha chế → chạm món để làm / xong.</li>
+      <li><b>Nhân viên</b>: chọn bàn → tích món đã lên → Tính tiền (thử gộp hoá đơn với bàn khác).</li>
+      <li><b>Khách</b>: tab “Món đã gọi” xem tiến độ.</li></ol></div>
+    <div class="card"><h4>Thử cấu hình (tab Chủ quán)</h4><ul style="font-size:14px">
+      <li>Bật <b>PIN bàn</b> → nhân viên phải mở bàn, khách nhập PIN mới đặt được.</li>
+      <li>Tắt <b>khu pha chế riêng</b> → đồ uống pha chế chuyển sang màn Bếp.</li>
+      <li>Thêm khu vực “Tầng 2” với 5 bàn → sơ đồ bàn có thêm tab.</li>
+      <li>Đổi nơi xử lý riêng của một món (Qua bếp / Qua pha chế / Lấy tại quầy).</li></ul></div>
+  </div>
+  <p><a href="https://tuananh2799.github.io/qr-order/demo.html" target="_blank" rel="noopener" style="display:inline-block;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">▶ Mở demo toàn màn hình</a>
+  <br><span style="font-size:13.5px">Link gửi cho người khác: <a href="https://tuananh2799.github.io/qr-order/demo.html" target="_blank" rel="noopener"><b>https://tuananh2799.github.io/qr-order/demo.html</b></a></span><br><span class="muted" style="font-size:13px">Dữ liệu giả, không lưu; tải lại trang hoặc bấm “Đặt lại demo” để làm lại từ đầu.</span></p>
+  <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px">
+    <iframe src="demo.html" title="Demo giao diện gọi món QR" style="width:100%;height:900px;border:0;display:block" loading="lazy"></iframe>
+  </div>
+  <p class="muted" style="font-size:12.5px">Demo chỉ minh hoạ giao diện và luồng nghiệp vụ, chưa có backend, realtime giữa nhiều thiết bị và phần điều khiển thiết bị IoT (GĐ 4).</p>
+</section>
+
 
 <p class="muted" style="text-align:center;font-size:13px">Tài liệu nháp để thảo luận · cập nhật sau khi chốt các câu hỏi ở mục 15.9 và 16</p>
 </main>
